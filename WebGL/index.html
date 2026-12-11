@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0806">
+<meta name="x5-orientation" content="portrait">
+<meta name="x5-fullscreen" content="true">
+<meta name="full-screen" content="yes">
+<meta name="screen-orientation" content="portrait">
+<!-- 微信/社交分享 Meta -->
+<meta name="description" content="🏔️ 从中山陵到珠穆朗玛，21座中国名山等你征服！单手攀岩挑战，敢来PK高度纪录吗？">
+<meta property="og:title" content="峰顶之路｜你能爬多高？">
+<meta property="og:description" content="🏔️ 单手攀岩挑战！21座中国名山从中山陵到珠峰，比比谁先登顶。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mynameisspiderman266-stack.github.io/summit-rush-play/">
+<meta itemprop="name" content="峰顶之路｜你能爬多高？">
+<meta itemprop="description" content="🏔️ 21座中国名山攀岩挑战！">
+<title>峰顶之路｜你能爬多高？</title>
+<style>
+  /* 字体使用系统栈，避免微信内加载 Google Fonts 出现白屏/闪烁 */
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rock-dark: #1a1410;
+    --rock-mid: #3d2e1f;
+    --rock-light: #6b5340;
+    --accent-orange: #ff6b2b;
+    --accent-gold: #ffd700;
+    --accent-cyan: #00e5ff;
+    --stamina-green: #39ff14;
+    --danger-red: #ff1744;
+    --bg-deep: #0a0806;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%; height: 100%;
+    cursor: crosshair;
+  }
+
+  /* ── Overlays ── */
+  .overlay {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 10;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  /* ── Start Screen ── */
+  #startScreen {
+    background: radial-gradient(ellipse at 50% 80%, rgba(255,107,43,0.15), transparent 60%),
+                linear-gradient(180deg, #0a0806 0%, #1a1410 100%);
+  }
+
+  .title-group { text-align: center; margin-bottom: 18px; }
+
+  .title-cn {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+    color: #fff;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 40px rgba(255,107,43,0.5), 0 4px 12px rgba(0,0,0,0.8);
+    line-height: 1.2;
+  }
+
+  .title-en {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 900;
+    font-size: clamp(0.7rem, 2vw, 1rem);
+    color: var(--accent-orange);
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    margin-top: 8px;
+    opacity: 0.8;
+  }
+
+  .mountain-icon {
+    width: clamp(70px, 15vw, 110px);
+    height: auto;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 0 20px rgba(255,107,43,0.4));
+  }
+
+  .start-btn {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+    letter-spacing: 0.2em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent-orange), #ff8f00);
+    border: none;
+    padding: 16px 56px;
+    clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+  }
+  .start-btn:hover { transform: scale(1.06); box-shadow: 0 0 30px rgba(255,107,43,0.6); }
+  .start-btn:active { transform: scale(0.97); }
+
+  .instructions {
+    color: rgba(255,255,255,0.4);
+    font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+    margin-top: 24px;
+    text-align: center;
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Hold Guide (新手岩点介绍) ── */
+  .hold-guide {
+    width: min(92vw, 420px);
+    margin: 6px auto 22px;
+    padding: 14px 18px 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+  .hold-guide-title {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+    color: var(--accent-gold);
+    text-align: center;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .hold-guide-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .hg-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    width: auto;
+  }
+  .hg-rock {
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .hg-txt {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    line-height: 1.3;
+    min-width: 0;
+  }
+  .hg-txt b {
+    font-size: clamp(0.82rem, 2.2vw, 0.95rem);
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .hg-txt span {
+    font-size: clamp(0.68rem, 1.85vw, 0.78rem);
+    color: rgba(255,255,255,0.55);
+  }
+
+  /* ── 游戏内帮助按钮 & 浮层 ── */
+  .help-fab {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,215,0,0.5);
+    background: rgba(20,16,12,0.85);
+    backdrop-filter: blur(6px);
+    color: var(--accent-gold);
+    font-size: 22px;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    cursor: pointer;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .help-fab:active { transform: scale(0.92); background: rgba(255,215,0,0.2); }
+  .help-fab.hidden { display: none; }
+
+  .help-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    transition: opacity 0.25s;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+  .help-modal.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .help-box {
+    width: min(92vw, 460px);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(30,22,16,0.98), rgba(14,10,8,0.98));
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    color: #fff;
+    overflow: hidden;
+  }
+  .help-inner {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 22px 22px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .help-inner::-webkit-scrollbar { width: 6px; }
+  .help-inner::-webkit-scrollbar-track { background: transparent; }
+  .help-inner::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.25); border-radius: 3px; }
+
+  .help-title {
+    font-size: clamp(1.4rem, 4vw, 1.7rem);
+    font-weight: 700;
+    color: var(--accent-gold);
+    letter-spacing: 0.06em;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .help-section {
+    margin-bottom: 22px;
+  }
+  .help-section:last-of-type {
+    margin-bottom: 10px;
+  }
+  .help-section-title {
+    font-size: clamp(1.18rem, 3.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--accent-orange);
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+  .help-section p,
+  .help-section li {
+    font-size: clamp(0.92rem, 2.4vw, 1.02rem);
+    line-height: 1.7;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.02em;
+  }
+  .help-section ul { padding-left: 1.1em; margin: 4px 0; }
+  .help-section li { margin-bottom: 6px; }
+  .help-section b { color: #ffd54f; font-weight: 600; }
+
+  .help-rock-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .help-rock-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .help-rock-row svg {
+    width: 34px; height: 34px;
+    flex-shrink: 0;
+  }
+  .help-rock-row .r-name {
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+    font-weight: 600;
+    color: #fff;
+    min-width: 4.2em;
+  }
+  .help-rock-row .r-desc {
+    font-size: clamp(0.88rem, 2.3vw, 0.98rem);
+    color: rgba(255,255,255,0.75);
+    flex: 1;
+  }
+
+  .help-close {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 14px 20px;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(255,215,0,0.3);
+    background: rgba(255,215,0,0.12);
+    color: var(--accent-gold);
+    font-size: clamp(0.95rem, 2.6vw, 1.05rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .help-close:active { background: rgba(255,215,0,0.28); }
+
+  /* ── Game Over Screen ── */
+  #gameOverScreen {
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,23,68,0.12), transparent 60%),
+                linear-gradient(180deg, rgba(10,8,6,0.95), rgba(10,8,6,0.98));
+  }
+
+  .go-title {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+    color: var(--accent-gold);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 30px rgba(255,215,0,0.4);
+    margin-bottom: 12px;
+  }
+
+  .go-subtitle {
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 36px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px 20px;
+    margin-bottom: 40px;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 12px 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+  .stat-value {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    color: var(--accent-gold);
+    margin-top: 4px;
+  }
+
+  .retry-btn {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(0.8rem, 2vw, 0.95rem);
+    letter-spacing: 0.2em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent-orange), #ff8f00);
+    border: none;
+    padding: 14px 48px;
+    clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+    cursor: pointer;
+    transition: transform 0.2s;
+    text-transform: uppercase;
+  }
+  .retry-btn:hover { transform: scale(1.06); }
+
+  /* ── HUD ── */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 5;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 16px) 12px calc(env(safe-area-inset-left, 0px) + 16px);
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.4s;
+  }
+  #hud.active { opacity: 1; }
+
+  .hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; }
+
+  .hud-label {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: clamp(0.5rem, 1.3vw, 0.6rem);
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .hud-value {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+
+  .stamina-bar-bg {
+    width: clamp(100px, 25vw, 160px);
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .stamina-bar-fill {
+    height: 100%;
+    background: var(--stamina-green);
+    border-radius: 3px;
+    transition: width 0.3s, background 0.3s;
+    box-shadow: 0 0 8px rgba(57,255,20,0.4);
+  }
+  .stamina-bar-fill.low {
+    background: var(--danger-red);
+    box-shadow: 0 0 8px rgba(255,23,68,0.5);
+  }
+
+  .combo-display {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 900;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: var(--accent-cyan);
+    text-shadow: 0 0 12px rgba(0,229,255,0.5);
+    text-align: right;
+  }
+
+  /* ── Level Up Overlay ── */
+  #levelUpScreen {
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,215,0,0.12), transparent 60%),
+                linear-gradient(180deg, rgba(10,8,6,0.92), rgba(10,8,6,0.96));
+    z-index: 20;
+  }
+
+  .lu-title {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 900;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    color: var(--accent-gold);
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 30px rgba(255,215,0,0.5);
+    margin-bottom: 6px;
+  }
+
+  .lu-subtitle {
+    font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 28px;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+
+  .lu-cards {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    max-width: 560px;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+
+  .lu-card {
+    flex: 1 1 0;
+    min-width: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,215,0,0.15);
+    padding: 22px 10px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .lu-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 80%, rgba(255,215,0,0.05), transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .lu-card:hover {
+    transform: scale(1.05) translateY(-4px);
+    border-color: rgba(255,215,0,0.5);
+    box-shadow: 0 8px 24px rgba(255,215,0,0.1);
+  }
+  .lu-card:hover::before { opacity: 1; }
+  .lu-card:active { transform: scale(0.97); }
+
+  .lu-card-icon {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    margin-bottom: 10px;
+    display: block;
+    line-height: 1;
+  }
+  .lu-card-name {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 3.2vw, 1.15rem);
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .lu-card-desc {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-size: clamp(0.78rem, 2.6vw, 0.95rem);
+    color: rgba(255,255,255,0.7);
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  /* ── XP Bar (竖向，屏幕最左边) ── */
+  .xp-vertical {
+    position: fixed;
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  #hud.active ~ .xp-vertical,
+  .xp-vertical.active { opacity: 1; }
+
+  .xp-vertical .hud-level {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+    color: var(--accent-gold);
+    text-shadow: 0 0 8px rgba(255,215,0,0.3);
+  }
+  .xp-bar-bg {
+    width: 6px;
+    height: clamp(140px, 36vh, 240px);
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+  }
+  .xp-bar-fill {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(180deg, #ffd700, #ff9800);
+    border-radius: 3px;
+    transition: height 0.3s;
+    box-shadow: 0 0 8px rgba(255,215,0,0.5);
+  }
+  .xp-vertical .xp-label {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: clamp(0.5rem, 1.2vw, 0.58rem);
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.18em;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    margin-top: 4px;
+  }
+
+  .hud-level {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 700;
+    font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+    color: var(--accent-gold);
+    text-shadow: 0 0 8px rgba(255,215,0,0.3);
+  }
+
+  /* ── 统一通知条（合并 Milestone / 名山 / Streak） ── */
+  .notice {
+    position: fixed;
+    top: 14%;
+    left: 50%;
+    transform: translate(-50%, -20px);
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    text-align: center;
+    padding: 10px 22px;
+    border-radius: 14px;
+    background: rgba(10,12,18,0.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.35);
+    max-width: 80vw;
+  }
+  .notice.show { opacity: 1; transform: translate(-50%, 0); }
+  .notice-main {
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-weight: 800;
+    font-size: clamp(1.2rem, 4.2vw, 2.0rem);
+    color: rgba(255,255,255,0.95);
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    text-shadow: 0 0 24px currentColor;
+  }
+  .notice-sub {
+    font-size: clamp(0.55rem, 1.4vw, 0.72rem);
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+  .notice.mountain .notice-main { color: #ffd166; }
+  .notice.milestone .notice-main { color: var(--accent-orange, #ff6b2b); }
+  .notice.streak    .notice-main { color: var(--accent-cyan, #00e5ff); font-size: clamp(1rem, 3.2vw, 1.4rem); }
+  .notice.save      .notice-main { color: #ffd166; font-size: clamp(1rem, 3vw, 1.4rem); }
+
+  /* 旧 milestone-popup / streak-display 保留样式但默认隐藏（兜底） */
+  .milestone-popup, .streak-display { display: none !important; }
+
+  /* ── 分享按钮组 ── */
+  .share-btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .share-btn {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-weight: 600;
+    font-size: clamp(0.75rem, 1.8vw, 0.88rem);
+    letter-spacing: 0.04em;
+    padding: 10px 18px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share-btn:active { transform: scale(0.96); }
+  .share-btn-primary {
+    background: linear-gradient(135deg, rgba(255,107,43,0.95), rgba(255,143,0,0.95));
+    color: #fff;
+    border-color: rgba(255,143,0,0.6);
+    box-shadow: 0 4px 14px rgba(255,107,43,0.35);
+  }
+  .share-btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+  .share-hint {
+    margin-top: 10px;
+    font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Toast ── */
+  .copy-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    padding: 14px 24px;
+    background: rgba(10,12,18,0.92);
+    color: #fff;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,107,43,0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(255,107,43,0.2);
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    letter-spacing: 0.03em;
+  }
+  .copy-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* ── 战绩图弹窗 ── */
+  .share-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.3s;
+  }
+  .share-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .share-modal-inner {
+    max-width: 90vw;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .share-modal-title {
+    color: #fff;
+    font-size: clamp(0.9rem, 2.4vw, 1.1rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  #shareCanvas,
+  #shareImgOut {
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    width: auto;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 30px rgba(255,107,43,0.15);
+    background: #0a0806;
+    display: block;
+  }
+  #shareImgOut {
+    -webkit-touch-callout: default !important; /* iOS 允许长按菜单 */
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+    touch-action: auto !important;
+    pointer-events: auto;
+  }
+  .share-modal-hint {
+    color: rgba(255,255,255,0.6);
+    font-size: clamp(0.7rem, 1.6vw, 0.82rem);
+    letter-spacing: 0.03em;
+    text-align: center;
+  }
+  .share-modal-close {
+    margin-top: 6px;
+    padding: 8px 24px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .share-modal-close:active { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Start Screen -->
+<div class="overlay" id="startScreen">
+  <svg class="mountain-icon" viewBox="0 0 120 100" fill="none">
+    <path d="M60 5 L110 90 H10 Z" fill="none" stroke="rgba(255,107,43,0.6)" stroke-width="2"/>
+    <path d="M60 5 L85 50 H35 Z" fill="none" stroke="rgba(255,107,43,0.3)" stroke-width="1.5"/>
+    <circle cx="60" cy="28" r="4" fill="var(--accent-orange)" opacity="0.8"/>
+    <path d="M40 70 L60 30 L80 70" stroke="rgba(255,215,0,0.3)" stroke-width="1" fill="none"/>
+  </svg>
+  <div class="title-group">
+    <div class="title-cn">峰顶之路</div>
+    <div class="title-en">Summit Rush</div>
+  </div>
+
+  <!-- 岩点介绍（新手指引） -->
+  <div class="hold-guide">
+    <div class="hold-guide-title">🪨 认识岩点</div>
+    <div class="hold-guide-grid">
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
+          <polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="#a0856b"/>
+        </svg>
+        <div class="hg-txt"><b>普通</b><span>常规落脚点</span></div>
+      </div>
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <circle cx="0" cy="0" r="17" fill="#d4a853" opacity="0.25"/>
+          <polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
+          <polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="#d4a853"/>
+        </svg>
+        <div class="hg-txt"><b>好岩</b><span>体力消耗减半</span></div>
+      </div>
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <circle cx="0" cy="0" r="18" fill="#39ff14" opacity="0.3"/>
+          <polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
+          <polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="#39ff14"/>
+          <text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif">休</text>
+        </svg>
+        <div class="hg-txt"><b>休息点</b><span>快速回满体力</span></div>
+      </div>
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/>
+          <polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="#ff8a65"/>
+        </svg>
+        <div class="hg-txt"><b>小岩</b><span>体力消耗翻倍</span></div>
+      </div>
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <circle cx="0" cy="0" r="15" fill="#ff1744" opacity="0.3"/>
+          <polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/>
+          <polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="#ff1744"/>
+          <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">!</text>
+        </svg>
+        <div class="hg-txt"><b>危险</b><span>可能崩碎坠落</span></div>
+      </div>
+      <div class="hg-item">
+        <svg class="hg-rock" viewBox="-20 -20 40 40">
+          <circle cx="0" cy="0" r="17" fill="#00e5ff" opacity="0.25"/>
+          <rect x="-5" y="-10" width="10" height="16" rx="3" fill="#00e5ff"/>
+          <rect x="-3" y="-14" width="6" height="5" rx="1.5" fill="#80deea"/>
+          <ellipse cx="-2.5" cy="-6" rx="1.5" ry="3" fill="rgba(255,255,255,0.45)"/>
+          <text x="0" y="1.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">⚡</text>
+        </svg>
+        <div class="hg-txt"><b>能量</b><span>短时间无消耗</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="start-btn" id="startBtn">开始攀登</button>
+  <div class="instructions">
+    点击岩点移动 · 绿色休息点恢复体力 · 小心红色危险点
+  </div>
+  <div style="margin-top:22px;display:flex;gap:10px;">
+    <button class="share-btn share-btn-secondary" id="startShareBtn" style="font-size:clamp(0.7rem,1.6vw,0.8rem);padding:8px 16px;">🔗 邀请朋友来挑战</button>
+  </div>
+</div>
+
+<!-- Game Over Screen -->
+<div class="overlay hidden" id="gameOverScreen">
+  <div class="go-title" id="goTitle">攀登结束</div>
+  <div class="go-subtitle">你平安回到地面 · 本次攀登数据</div>
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-label">高度</div>
+      <div class="stat-value" id="finalHeight">0m</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">得分</div>
+      <div class="stat-value" id="finalScore">0</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">最大连击</div>
+      <div class="stat-value" id="finalCombo">0x</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">时间</div>
+      <div class="stat-value" id="finalTime">0s</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">等级</div>
+      <div class="stat-value" id="finalLevel">Lv.1</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">攀登次数</div>
+      <div class="stat-value" id="finalGrabs">0</div>
+    </div>
+  </div>
+  <button class="retry-btn" id="retryBtn">再次攀登</button>
+  <div class="share-btn-group">
+    <button class="share-btn share-btn-primary" id="shareTextBtn">📋 复制战绩文案</button>
+    <button class="share-btn share-btn-secondary" id="shareImgBtn">🎨 生成战绩图</button>
+  </div>
+  <div class="share-hint" id="shareHint">
+    把战绩发给朋友：点上方按钮 → 粘贴/保存 → 微信分享
+  </div>
+  <div id="finalMountains" style="margin-top:14px;font-size:clamp(0.6rem,1.6vw,0.78rem);color:rgba(255,255,255,0.55);letter-spacing:0.05em;line-height:1.7;max-width:min(420px,86vw);"></div>
+</div>
+
+<!-- 战绩图片预览弹窗 -->
+<div class="share-modal hidden" id="shareModal">
+  <div class="share-modal-inner">
+    <div class="share-modal-title">长按图片保存或转发 👇</div>
+    <canvas id="shareCanvas" width="600" height="960" style="display:none"></canvas>
+    <img id="shareImgOut" alt="峰顶之路战绩" />
+    <div class="share-modal-hint">保存后可发朋友圈 / 分享给朋友 / 微信群</div>
+    <button class="share-modal-close" id="shareModalClose">关闭</button>
+  </div>
+</div>
+
+<!-- Toast 提示 -->
+<div class="copy-toast" id="copyToast">已复制，到微信粘贴即可 ✓</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-left">
+    <div class="hud-label">高度 Altitude</div>
+    <div class="hud-value" id="hudHeight">0 m</div>
+    <!-- 体力条已改为跟随角色的弧形半环，不再显示在左上角 -->
+    <div class="stamina-bar-bg" style="display:none"><div class="stamina-bar-fill" id="staminaFill"></div></div>
+  </div>
+  <div class="hud-right" style="text-align:right">
+    <div class="hud-label">得分 Score</div>
+    <div class="hud-value" id="hudScore">0</div>
+    <div class="combo-display" id="hudCombo"></div>
+    <div class="hud-label" style="margin-top:8px">氧气 O₂</div>
+    <div class="hud-value" id="hudOxygen" style="font-size:clamp(0.7rem,1.8vw,0.9rem);color:#80cbc4">100%</div>
+  </div>
+</div>
+
+<!-- 帮助按钮（首页 + 游戏内） -->
+<button class="help-fab" id="helpFab" aria-label="帮助">?</button>
+
+<!-- 帮助浮层 -->
+<div class="help-modal hidden" id="helpModal">
+  <div class="help-box">
+  <div class="help-inner">
+    <div class="help-title">🧗 快速上手</div>
+
+    <div class="help-section">
+      <div class="help-section-title">🎯 目标</div>
+      <p>抓住岩点，一路向上，冲刺峰顶。<b>高度越高分数越高。</b></p>
+    </div>
+
+    <div class="help-section">
+      <div class="help-section-title">🎮 操作</div>
+      <ul>
+        <li><b>点击</b>屏幕上的岩点 → 角色瞬移抓住</li>
+        <li>只能抓<b>可视范围内</b>的岩点</li>
+        <li>抓岩瞬间消耗体力，挂着时体力持续流失</li>
+      </ul>
+    </div>
+
+    <div class="help-section">
+      <div class="help-section-title">⏳ 体力</div>
+      <p>左下角体力条归零即坠落。<b>越往后消耗越快</b>，抓紧节奏别发呆。</p>
+    </div>
+
+    <div class="help-section">
+      <div class="help-section-title">🪨 六种岩点</div>
+      <div class="help-rock-list">
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="#a0856b"/></svg>
+          <span class="r-name">普通</span><span class="r-desc">常规消耗</span>
+        </div>
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="17" fill="#d4a853" opacity="0.25"/><polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="#d4a853"/></svg>
+          <span class="r-name">好岩</span><span class="r-desc">消耗减半，优先踩</span>
+        </div>
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="18" fill="#39ff14" opacity="0.3"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="#39ff14"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif">休</text></svg>
+          <span class="r-name">休息点</span><span class="r-desc">快速回满体力，救命神器</span>
+        </div>
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/><polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="#ff8a65"/></svg>
+          <span class="r-name">小岩</span><span class="r-desc">消耗翻倍，紧急过渡</span>
+        </div>
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="15" fill="#ff1744" opacity="0.3"/><polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/><polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="#ff1744"/><text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">!</text></svg>
+          <span class="r-name">危险</span><span class="r-desc">可能崩碎坠落，能绕就绕</span>
+        </div>
+        <div class="help-rock-row">
+          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="17" fill="#00e5ff" opacity="0.25"/><rect x="-5" y="-10" width="10" height="16" rx="3" fill="#00e5ff"/><rect x="-3" y="-14" width="6" height="5" rx="1.5" fill="#80deea"/><ellipse cx="-2.5" cy="-6" rx="1.5" ry="3" fill="rgba(255,255,255,0.45)"/><text x="0" y="1.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">⚡</text></svg>
+          <span class="r-name">能量</span><span class="r-desc">短时间无消耗，放肆冲</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-section">
+      <div class="help-section-title">💡 三条铁律</div>
+      <ul>
+        <li>沿 <b>绿色休息点</b> 规划路线，每十几米续一次命</li>
+        <li>看到 <b>金色好岩</b> 绕路也值，省一半体力多爬一截</li>
+        <li><b>红色危险点</b> 没退路时才踩，常规一律跳过</li>
+      </ul>
+    </div>
+
+    <div class="help-section">
+      <div class="help-section-title">🏆 天赋升级</div>
+      <p>每达一定高度弹出<b>三选一天赋</b>：加大体力槽、被动回血、休息加成、药剂延长、免疫危险点……按自己风格选。</p>
+    </div>
+
+    </div><!-- /help-inner -->
+    <button class="help-close" id="helpCloseBtn">我知道了</button>
+  </div><!-- /help-box -->
+</div>
+
+<!-- 竖向经验条（屏幕最左边） -->
+<div class="xp-vertical" id="xpVertical">
+  <span class="hud-level" id="hudLevel">Lv.1</span>
+  <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill"></div></div>
+  <div class="xp-label">EXP</div>
+</div>
+
+<!-- Level Up Screen -->
+<div class="overlay hidden" id="levelUpScreen">
+  <div class="lu-title">LEVEL UP</div>
+  <div class="lu-subtitle" id="luLevel">等级 2</div>
+  <div class="lu-cards" id="luCards"></div>
+</div>
+
+<!-- Height Milestone Popup -->
+<!-- Height Milestone & Streak & Mountain（统一通知条） -->
+<div class="milestone-popup" id="milestonePopup">
+  <div class="milestone-height" id="milestoneHeight">100m</div>
+  <div class="milestone-label">New Height Record</div>
+</div>
+
+<!-- Combo Streak Display（兼容保留但不再显示） -->
+<div class="streak-display" id="streakDisplay">
+  <div class="streak-number" id="streakNumber">0</div>
+  <div class="streak-label">STREAK</div>
+</div>
+
+<!-- 统一通知条 -->
+<div class="notice" id="notice">
+  <div class="notice-main" id="noticeMain"></div>
+  <div class="notice-sub" id="noticeSub"></div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+// ── QR Code library (qrcode-generator v1.4.4, MIT License) ──
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+
+// ═══════════════════════════════════════════
+//  SUMMIT RUSH — Rock Climbing Game Engine
+// ═══════════════════════════════════════════
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// ── Responsive sizing ──
+let W, H, DPR;
+function getHoldReach() { return Math.max(200, Math.min(300, (W || 400) * 0.55)); }
+let HOLD_REACH = 200;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  HOLD_REACH = getHoldReach();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Audio engine (Web Audio) ──
+let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+  } catch(e) { /* audio not supported */ }
+}
+function playTone(freq, dur, type = 'sine', vol = 0.12) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e) { /* audio error */ }
+}
+function sfxGrab() { playTone(520, 0.1, 'square', 0.08); playTone(780, 0.08, 'sine', 0.06); }
+function sfxRest() { playTone(440, 0.3, 'sine', 0.1); playTone(660, 0.25, 'sine', 0.07); }
+function sfxFall() { playTone(180, 0.5, 'sawtooth', 0.12); playTone(90, 0.8, 'sawtooth', 0.08); }
+function sfxCombo() { playTone(880, 0.12, 'square', 0.06); playTone(1100, 0.1, 'sine', 0.05); }
+function sfxHazard() { playTone(200, 0.3, 'sawtooth', 0.1); }
+
+// ── 分享链接常量 ──
+// 分享/二维码/邀请文案统一使用线上 CDN 地址，避免本地预览时分享出 file:// 链接
+const ONLINE_URL = 'https://mynameisspiderman266-stack.github.io/summit-rush-play/';
+function getShareUrl() {
+  // 只要当前不是线上 http(s) 页面（比如本地 file:// 预览），就强制用线上地址
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    return location.origin + location.pathname;
+  }
+  return ONLINE_URL;
+}
+
+// ── Game State ──
+const STATE = { MENU: 0, PLAYING: 1, OVER: 2, LEVELUP: 3 };
+let state = STATE.MENU;
+
+let camera = { y: 0, targetY: 0 };
+let climber = null;
+let holds = [];
+let hazards = [];
+let particles = [];
+let clouds = [];
+let bgStars = [];
+let score = 0;
+let maxHeight = 0;
+let combo = 0;
+let maxCombo = 0;
+let stamina = 100;
+let gameTime = 0;
+let lastGrabTime = 0;
+let shakeAmount = 0;
+let reachableHolds = [];
+let nearestHold = null;
+
+// ── Experience & Level System ──
+let xp = 0;
+let level = 1;
+let xpToNext = 30; // XP needed for next level
+let totalGrabs = 0; // total grabs this run (streak counter)
+let lastMilestone = 0; // last height milestone shown
+let milestoneTimer = 0;
+let staminaShieldTimer = 0; // seconds of stamina immunity remaining
+
+// Upgradeable stats (modifiers)
+let reachBonus = 0;       // extra pixels of reach
+let maxStaminaBonus = 0;  // extra max stamina
+let drainReduction = 0;   // reduction factor (0 to 0.7 max)
+let passiveRegen = 0;     // 每秒被动回体力
+let restBonus = 0;        // REST 岩点恢复加成
+let deathSave = 0;        // 复活次数（坠落时自动救援）
+let potionDurationMult = 1; // POTION 持续时间倍率
+let xpGainMult = 1;       // 经验获取倍率
+let scoreMult = 1;        // 得分倍率
+let dangerImmune = false; // DANGER 岩点碎裂豁免
+
+function getMaxStamina() { return 100 + maxStaminaBonus; }
+function getEffectiveReach() { return getHoldReach() + reachBonus; }
+function getEffectiveDrain() {
+  // First 45s: reduced drain (50% → 100% 线性过渡，延长新手宽容期)
+  // After 45s: normal rate, increasing with altitude (oxygen thins)
+  let timeFactor = 1;
+  if (gameTime < 45) {
+    timeFactor = 0.5 + (gameTime / 45) * 0.5; // 0.5 → 1.0 over 45s
+  }
+  // Altitude factor: 每 100m 增加 15% 消耗（比原来更平缓）
+  const altitudeM = maxHeight / 10;
+  const altFactor = 1 + Math.floor(altitudeM / 100) * 0.15;
+  return STAMINA_DRAIN * (1 - drainReduction) * timeFactor * altFactor;
+}
+
+// XP needed per level (温和递增：前期 40/55/72/91/112...，后期线性化)
+function calcXpToNext(lv) {
+  // 基础 40 + 每级 +15，额外轻微二次项（lv*lv*0.5）避免后期升级停滞
+  return Math.floor(40 + lv * 15 + lv * lv * 0.5);
+}
+
+// Upgrade definitions —— 14 张卡，覆盖体力/攀爬/恢复/保护/经济/风险 六大方向
+const UPGRADES = [
+  // 核心三轴（可重复抽到的常规强化）
+  { id: 'reach',    icon: '🦅', name: '臂展强化',  desc: '跳跃距离 +20%',      apply: () => { reachBonus += getHoldReach() * 0.20; } },
+  { id: 'maxstam',  icon: '💪', name: '体力上限',  desc: '最大体力 +25',       apply: () => { maxStaminaBonus += 25; stamina = Math.min(stamina + 25, getMaxStamina()); } },
+  { id: 'drain',    icon: '🧘', name: '耐力训练',  desc: '体力消耗 -15%',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.15); } },
+  { id: 'reach2',   icon: '🪝', name: '攀岩钩爪',  desc: '跳跃距离 +15%',      apply: () => { reachBonus += getHoldReach() * 0.15; } },
+  { id: 'maxstam2', icon: '❤️', name: '心肺强化',  desc: '最大体力 +15',       apply: () => { maxStaminaBonus += 15; stamina = Math.min(stamina + 15, getMaxStamina()); } },
+  { id: 'drain2',   icon: '🌬️', name: '呼吸法',    desc: '体力消耗 -10%',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.10); } },
+  // 恢复 / 即时补给
+  { id: 'refill',   icon: '🍞', name: '能量补给',  desc: '立即恢复满体力',     apply: () => { stamina = getMaxStamina(); } },
+  { id: 'regen',    icon: '🌿', name: '自然恢复',  desc: '每秒回 +1 体力',     apply: () => { passiveRegen = (passiveRegen || 0) + 1.0; } },
+  { id: 'rest_eff', icon: '⛲', name: '休憩大师',  desc: '绿色休息点回体力速度 +40%', apply: () => { restBonus = (restBonus || 0) + 0.4; } },
+  // 保护 / 道具相关
+  { id: 'shield',   icon: '🛡️', name: '岩钉腰带',  desc: '首次致命坠落 自动挽救一次', apply: () => { deathSave = (deathSave || 0) + 1; } },
+  { id: 'potion2',  icon: '⚗️', name: '药剂学',    desc: '蓝色能量药剂持续时间 +50%', apply: () => { potionDurationMult = (potionDurationMult || 1) + 0.5; } },
+  // 经济 / 成长
+  { id: 'xpgain',   icon: '📖', name: '登山日记',  desc: '获得经验 +25%',      apply: () => { xpGainMult = (xpGainMult || 1) + 0.25; } },
+  { id: 'score',    icon: '💰', name: '赞助商',    desc: '得分 +30% · 显示更炫', apply: () => { scoreMult = (scoreMult || 1) + 0.30; } },
+  // 高风险高回报
+  { id: 'gambler',  icon: '🎲', name: '冒险者',    desc: '红色危险点不会崩碎 但体力消耗 +10%', apply: () => { drainReduction = Math.max(-0.5, drainReduction - 0.10); dangerImmune = true; } },
+];
+
+function gainXP(amount) {
+  if (state !== STATE.PLAYING) return;
+  xp += amount;
+  while (xp >= xpToNext) {
+    xp -= xpToNext;
+    level++;
+    xpToNext = calcXpToNext(level);
+    showLevelUp();
+    return; // pause for level up
+  }
+}
+
+function showLevelUp() {
+  state = STATE.LEVELUP;
+  document.getElementById('luLevel').textContent = `等级 ${level}`;
+
+  // Pick 3 random upgrades
+  const available = [...UPGRADES];
+  const picks = [];
+  for (let i = 0; i < 3 && available.length > 0; i++) {
+    const idx = Math.floor(Math.random() * available.length);
+    picks.push(available.splice(idx, 1)[0]);
+  }
+
+  const container = document.getElementById('luCards');
+  container.innerHTML = '';
+  picks.forEach(upg => {
+    const card = document.createElement('div');
+    card.className = 'lu-card';
+    card.innerHTML = `
+      <span class="lu-card-icon">${upg.icon}</span>
+      <div class="lu-card-name">${upg.name}</div>
+      <div class="lu-card-desc">${upg.desc}</div>
+    `;
+    card.addEventListener('click', () => selectUpgrade(upg));
+    card.addEventListener('touchstart', (e) => { e.preventDefault(); selectUpgrade(upg); }, { passive: false });
+    container.appendChild(card);
+  });
+
+  document.getElementById('levelUpScreen').classList.remove('hidden');
+  // Play level up sound
+  playTone(660, 0.15, 'sine', 0.1);
+  setTimeout(() => playTone(880, 0.15, 'sine', 0.08), 100);
+  setTimeout(() => playTone(1100, 0.2, 'sine', 0.07), 200);
+}
+
+function selectUpgrade(upg) {
+  upg.apply();
+  document.getElementById('levelUpScreen').classList.add('hidden');
+  state = STATE.PLAYING;
+  // Flash effect
+  shakeAmount = 3;
+  spawnParticle(climber.x, climber.y, 'grab', 12);
+}
+
+// ── 中国名山 / 世界高峰彩蛋数据（按实际海拔 m 排序） ──
+// 玩家到达某座山的海拔时，弹出「你已登上 XX 的高度」
+const MOUNTAINS = [
+  { m: 150,   name: '中山陵',       region: '江苏 · 紫金山', tip: '南京紫金山主峰 约 448m，已攀半程' },
+  { m: 300,   name: '景山',         region: '北京 · 故宫北',  tip: '紫禁城制高点 · 海拔约 88m（你已超过）' },
+  { m: 500,   name: '武夷山',       region: '福建 · 南平',    tip: '丹霞地貌代表 · 主峰黄岗山 2158m' },
+  { m: 800,   name: '钟山',         region: '南京',           tip: '六朝古都屏障 · 海拔约 448m（你已登顶）' },
+  { m: 1100,  name: '紫金山天文台',  region: '江苏',           tip: '海拔 267m，你已俯视山脊' },
+  { m: 1545,  name: '泰山',         region: '山东 · 五岳之首', tip: '孔子登泰山而小天下' },
+  { m: 1864,  name: '华山南峰',     region: '陕西 · 五岳之西', tip: '奇险天下第一山' },
+  { m: 2017,  name: '黄山莲花峰',   region: '安徽',           tip: '黄山最高峰 · "五岳归来不看山"' },
+  { m: 2154,  name: '武夷山黄岗山', region: '福建',           tip: '华东第一高峰' },
+  { m: 2667,  name: '庐山大汉阳峰', region: '江西 · 九江',    tip: '"不识庐山真面目"' },
+  { m: 3079,  name: '峨眉山金顶',   region: '四川',           tip: '佛教四大名山 · 普贤道场' },
+  { m: 3767,  name: '玉山',         region: '台湾',           tip: '台湾最高峰 · 东亚最高峰之一' },
+  { m: 4300,  name: '拉萨',         region: '西藏',           tip: '日光之城 · 海拔 3650m' },
+  { m: 5000,  name: '珠峰大本营',   region: '西藏 · 定日',    tip: '海拔 5200m，登山者起点' },
+  { m: 5596,  name: '玉龙雪山',     region: '云南 · 丽江',    tip: '北半球最南端雪山' },
+  { m: 6178,  name: '玉珠峰',       region: '青海 · 昆仑山',  tip: '入门级雪山 · 攀登者摇篮' },
+  { m: 6740,  name: '梅里雪山',     region: '云南 · 德钦',    tip: '神山卡瓦格博 · 至今无人登顶' },
+  { m: 7556,  name: '贡嘎山',       region: '四川',           tip: '蜀山之王' },
+  { m: 8012,  name: '希夏邦马',     region: '西藏',           tip: '完全在中国境内的 8000 米山峰' },
+  { m: 8611,  name: 'K2 乔戈里',    region: '新疆 · 喀喇昆仑', tip: '世界第二高峰 · 最难攀登的 8000m' },
+  { m: 8848,  name: '珠穆朗玛峰',   region: '西藏 · 中尼边境', tip: '世界之巅 · 地球最高点 8848.86m' },
+];
+
+// 通知系统：统一显示里程碑、名山、streak、救援等提示
+let noticeTimer = 0;
+let noticePriority = 0; // 数字越大越重要；相同优先级新覆盖旧
+function showNotice(main, sub, variant, priority, duration) {
+  priority = priority || 1;
+  duration = duration || 2.2;
+  // 如果当前还在显示更高优先级消息，忽略新的低优先级
+  if (noticeTimer > 0 && priority < noticePriority) return;
+  const el = document.getElementById('notice');
+  if (!el) return;
+  noticePriority = priority;
+  noticeTimer = duration;
+  document.getElementById('noticeMain').textContent = main;
+  document.getElementById('noticeSub').textContent = sub || '';
+  el.className = 'notice ' + (variant || '');
+  // 强制 reflow 让动画重新播
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+function hideNotice() {
+  const el = document.getElementById('notice');
+  if (el) el.classList.remove('show');
+  noticePriority = 0;
+}
+// 给 triggerFall 里的救援调用
+function showStreakMessage(text, color) {
+  showNotice(text, '继续攀登', 'save', 4, 1.6);
+}
+
+// 名山解锁状态
+let unlockedMountains = new Set();
+function checkMountainMilestone(heightM) {
+  for (const mt of MOUNTAINS) {
+    if (heightM >= mt.m && !unlockedMountains.has(mt.m)) {
+      unlockedMountains.add(mt.m);
+      showNotice(`已达 ${mt.name} 高度`, `${mt.m}m · ${mt.region} · ${mt.tip}`, 'mountain', 3, 2.8);
+      playTone(660, 0.18, 'sine', 0.08);
+      setTimeout(() => playTone(990, 0.22, 'sine', 0.06), 140);
+      return true;
+    }
+  }
+  return false;
+}
+
+// Height milestone check
+function checkMilestone() {
+  const heightM = Math.floor(maxHeight / 10);
+  // 先检查名山彩蛋（优先级更高）
+  if (checkMountainMilestone(heightM)) {
+    // 如果触发了名山，顺便把 lastMilestone 推进避免重叠
+    const milestoneStep = 50;
+    lastMilestone = Math.floor(heightM / milestoneStep) * milestoneStep;
+    return;
+  }
+  const milestoneStep = 50; // 每 50m
+  const currentMilestone = Math.floor(heightM / milestoneStep) * milestoneStep;
+  if (currentMilestone > lastMilestone && currentMilestone > 0) {
+    lastMilestone = currentMilestone;
+    showMilestone(currentMilestone);
+  }
+}
+
+function showMilestone(height) {
+  showNotice(`${height}m`, 'NEW HEIGHT RECORD', 'milestone', 2, 1.8);
+}
+
+// ── Constants ──
+const STAMINA_DRAIN = 2.5;   // per second while hanging（2.5：平衡后的新手友好值）
+const STAMINA_GRAB_COST = 5;
+const STAMINA_REST_RATE = 18; // per second on rest hold
+const COMBO_TIMEOUT = 3000;   // ms
+const GRAVITY = 400;
+
+// ── Hold Types ──
+const HOLD_TYPES = {
+  NORMAL: { color: '#a0856b', radiusMin: 10, radiusMax: 18, label: '' },
+  GOOD:   { color: '#d4a853', radiusMin: 14, radiusMax: 22, label: '' },
+  REST:   { color: '#39ff14', radiusMin: 16, radiusMax: 24, label: '休' },
+  SMALL:  { color: '#ff8a65', radiusMin: 6, radiusMax: 10, label: '' },
+  DANGER: { color: '#ff1744', radiusMin: 8, radiusMax: 14, label: '!' },
+  POTION: { color: '#00e5ff', radiusMin: 16, radiusMax: 20, label: '⚡' },
+};
+
+// ── Hazard Types ──
+const HAZARD_BIRD = 'bird';
+const HAZARD_ROCK = 'rock';
+
+// ── Classes ──
+class Climber {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.targetX = x; this.targetY = y;
+    this.velX = 0; this.velY = 0;
+    this.attached = true;
+    this.swingAngle = 0;
+    this.limbPhase = 0;
+    this.falling = false;
+    this.fallVel = 0;
+  }
+  update(dt) {
+    if (this.falling) {
+      this.fallVel += GRAVITY * dt;
+      this.y += this.fallVel * dt;
+      this.swingAngle += dt * 5;
+      return;
+    }
+    const dx = this.targetX - this.x;
+    const dy = this.targetY - this.y;
+    this.x += dx * 8 * dt;
+    this.y += dy * 8 * dt;
+    this.swingAngle = Math.sin(performance.now() / 800) * 0.05;
+    this.limbPhase += dt * 3;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y - camera.y);
+    ctx.rotate(this.swingAngle);
+
+    const s = this.falling ? 0.85 : 1;
+    ctx.scale(s, s);
+
+    // Body
+    ctx.fillStyle = '#2a2a2a';
+    ctx.beginPath();
+    ctx.ellipse(0, -12, 7, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head + helmet
+    ctx.fillStyle = '#e8d5b7';
+    ctx.beginPath();
+    ctx.arc(0, -30, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = var_accent_orange;
+    ctx.beginPath();
+    ctx.ellipse(0, -34, 8, 5, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Arms
+    const armSwing = Math.sin(this.limbPhase) * 0.3;
+    ctx.strokeStyle = '#e8d5b7';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+
+    // Left arm
+    ctx.beginPath();
+    ctx.moveTo(-6, -20);
+    ctx.quadraticCurveTo(-14, -28 + Math.sin(this.limbPhase) * 4, -10, -38);
+    ctx.stroke();
+
+    // Right arm
+    ctx.beginPath();
+    ctx.moveTo(6, -20);
+    ctx.quadraticCurveTo(14, -28 + Math.cos(this.limbPhase) * 4, 10, -38);
+    ctx.stroke();
+
+    // Legs
+    ctx.strokeStyle = '#1a1a3a';
+    ctx.lineWidth = 3.5;
+
+    ctx.beginPath();
+    ctx.moveTo(-3, 2);
+    ctx.quadraticCurveTo(-8, 12, -6, 20);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(3, 2);
+    ctx.quadraticCurveTo(8, 12, 6, 20);
+    ctx.stroke();
+
+    // Shoes
+    ctx.fillStyle = var_accent_orange;
+    ctx.beginPath();
+    ctx.ellipse(-6, 22, 4, 2.5, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(6, 22, 4, 2.5, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chalk marks when grabbing
+    if (!this.falling && Math.random() < 0.02) {
+      spawnParticle(this.x + (Math.random() - 0.5) * 10, this.y - 36, 'chalk');
+    }
+
+    ctx.restore();
+  }
+}
+
+const var_accent_orange = '#ff6b2b';
+
+class Hold {
+  constructor(x, y, type) {
+    this.x = x;
+    this.y = y;
+    this.type = type;
+    this.config = HOLD_TYPES[type];
+    this.grabbed = false;
+    this.pulse = Math.random() * Math.PI * 2;
+    this.crackAngle = Math.random() * Math.PI * 2;
+    // Randomized size within range
+    this.radius = this.config.radiusMin + Math.random() * (this.config.radiusMax - this.config.radiusMin);
+    // Shape variation: aspect ratio and point count
+    this.aspect = 0.5 + Math.random() * 0.8; // width/height ratio
+    this.rotation = Math.random() * Math.PI;
+    this.points = Math.floor(5 + Math.random() * 7); // 5-11 vertices
+    // Pre-generate vertex offsets for unique shapes
+    this.vertexOffsets = [];
+    for (let i = 0; i < this.points; i++) {
+      this.vertexOffsets.push(0.6 + Math.random() * 0.5); // 0.6 to 1.1 radius multiplier
+    }
+    this.collected = false; // for potions
+  }
+  draw(ctx, isReachable, isNearest) {
+    const sy = this.y - camera.y;
+    if (sy < -60 || sy > H + 60) return;
+    if (this.type === 'POTION' && this.collected) return;
+
+    ctx.save();
+    ctx.translate(this.x, sy);
+
+    const r = this.radius;
+
+    // Glow for reachable
+    if (isReachable) {
+      this.pulse += 0.05;
+      const glowAlpha = 0.2 + Math.sin(this.pulse) * 0.1;
+      const glowR = r + 10 + Math.sin(this.pulse) * 4;
+      const grad = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, glowR);
+
+      if (this.type === 'POTION') {
+        grad.addColorStop(0, `rgba(0,229,255,${glowAlpha + 0.2})`);
+        grad.addColorStop(1, 'rgba(0,229,255,0)');
+      } else if (isNearest) {
+        grad.addColorStop(0, `rgba(0,229,255,${glowAlpha + 0.15})`);
+        grad.addColorStop(1, 'rgba(0,229,255,0)');
+      } else {
+        grad.addColorStop(0, `rgba(255,255,255,${glowAlpha})`);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Potion item — special drawing
+    if (this.type === 'POTION') {
+      this.pulse += 0.03;
+      const bob = Math.sin(this.pulse * 2) * 3;
+      ctx.translate(0, bob);
+
+      // 外层光晕（随半径放大）
+      ctx.fillStyle = 'rgba(0,229,255,0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 瓶身（按 r 动态缩放，原来是固定 10x12，现在以 r=18 为基准等比）
+      const bw = r * 0.75;   // 瓶身宽 (~13.5)
+      const bh = r * 1.05;   // 瓶身高 (~19)
+      const cw = r * 0.45;   // 瓶颈宽
+      const ch = r * 0.45;   // 瓶颈高
+      ctx.fillStyle = '#00e5ff';
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh * 0.4, bw, bh, r * 0.28);
+      ctx.fill();
+      ctx.fillStyle = '#80deea';
+      ctx.beginPath();
+      ctx.roundRect(-cw / 2, -bh * 0.4 - ch, cw, ch, r * 0.18);
+      ctx.fill();
+
+      // 高光（增加立体感）
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(-bw * 0.22, -bh * 0.1, bw * 0.14, bh * 0.22, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 闪电图标（放大到 r * 1.0）
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${r * 1.0}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚡', 0, r * 0.05);
+
+      ctx.restore();
+      return;
+    }
+
+    ctx.rotate(this.rotation);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    for (let i = 0; i < this.points; i++) {
+      const a = (i / this.points) * Math.PI * 2;
+      const rr = (r + 2) * this.vertexOffsets[i];
+      const px = Math.cos(a) * rr * this.aspect + 2;
+      const py = Math.sin(a) * rr * 0.85 + 3;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Hold body — irregular polygon
+    ctx.fillStyle = this.config.color;
+    ctx.beginPath();
+    for (let i = 0; i < this.points; i++) {
+      const a = (i / this.points) * Math.PI * 2;
+      const rr = r * this.vertexOffsets[i];
+      const px = Math.cos(a) * rr * this.aspect;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Surface texture — multiple cracks
+    ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+    ctx.lineWidth = 0.6;
+    for (let c = 0; c < 2; c++) {
+      const ca = this.crackAngle + c * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ca) * r * 0.15, Math.sin(ca) * r * 0.15);
+      ctx.lineTo(Math.cos(ca + 0.3) * r * 0.6, Math.sin(ca + 0.2) * r * 0.5);
+      ctx.stroke();
+    }
+
+    // Highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.15, -r * 0.25, r * 0.35, r * 0.2 * this.aspect, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Darker edge
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < this.points; i++) {
+      const a = (i / this.points) * Math.PI * 2;
+      const rr = r * this.vertexOffsets[i];
+      const px = Math.cos(a) * rr * this.aspect;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Unrotate for label
+    ctx.rotate(-this.rotation);
+
+    // Label for rest/danger holds
+    if (this.config.label) {
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.max(9, r * 0.6)}px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(this.config.label, 0, 0);
+    }
+
+    // Grabbed indicator
+    if (this.grabbed) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore();
+  }
+}
+
+class Hazard {
+  constructor(x, y, type) {
+    this.x = x; this.y = y;
+    this.type = type;
+    this.phase = Math.random() * Math.PI * 2;
+    this.active = true;
+    if (type === HAZARD_BIRD) {
+      this.dir = Math.random() < 0.5 ? 1 : -1;
+      this.speed = 40 + Math.random() * 30;
+      this.startX = x;
+    }
+  }
+  update(dt) {
+    this.phase += dt * 3;
+    if (this.type === HAZARD_BIRD) {
+      this.x = this.startX + Math.sin(this.phase * 0.5) * 80 * this.dir;
+    }
+  }
+  draw(ctx) {
+    const sy = this.y - camera.y;
+    if (sy < -60 || sy > H + 60) return;
+
+    ctx.save();
+    ctx.translate(this.x, sy);
+
+    if (this.type === HAZARD_ROCK) {
+      // Falling rock
+      const bob = Math.sin(this.phase) * 3;
+      ctx.translate(0, bob);
+
+      // Warning
+      ctx.fillStyle = `rgba(255,23,68,${0.15 + Math.sin(this.phase * 2) * 0.1})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#8d6e63';
+      ctx.beginPath();
+      ctx.moveTo(-12, -10);
+      ctx.lineTo(0, -16);
+      ctx.lineTo(14, -8);
+      ctx.lineTo(12, 8);
+      ctx.lineTo(-4, 14);
+      ctx.lineTo(-14, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Crack
+      ctx.strokeStyle = 'rgba(255,23,68,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2, -8);
+      ctx.lineTo(3, 0);
+      ctx.lineTo(-1, 6);
+      ctx.stroke();
+
+    } else if (this.type === HAZARD_BIRD) {
+      // Bird
+      const wingFlap = Math.sin(this.phase * 4) * 15;
+
+      ctx.fillStyle = '#5d4037';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wings
+      ctx.strokeStyle = '#3e2723';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-5, -2);
+      ctx.quadraticCurveTo(-15, -8 - wingFlap, -20, -4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(5, -2);
+      ctx.quadraticCurveTo(15, -8 - wingFlap, 20, -4);
+      ctx.stroke();
+
+      // Eye
+      ctx.fillStyle = '#ff1744';
+      ctx.beginPath();
+      ctx.arc(this.dir > 0 ? 7 : -7, -2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Danger zone
+      ctx.fillStyle = `rgba(255,23,68,${0.05 + Math.sin(this.phase) * 0.03})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+  hitTest(px, py) {
+    const dx = px - this.x;
+    const dy = py - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    return dist < (this.type === HAZARD_BIRD ? 25 : 22);
+  }
+}
+
+// ── Particles ──
+function spawnParticle(x, y, type, count = 1) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * (type === 'chalk' ? 20 : 80),
+      vy: (Math.random() - 0.5) * (type === 'chalk' ? 20 : 60) - (type === 'score' ? 30 : 0),
+      life: 1,
+      decay: type === 'chalk' ? 1.5 : (type === 'score' ? 0.8 : 2),
+      size: type === 'chalk' ? 2 : (type === 'score' ? 3 : 4),
+      type,
+      color: type === 'chalk' ? '#fff' :
+             type === 'grab' ? '#ffd700' :
+             type === 'rest' ? '#39ff14' :
+             type === 'danger' ? '#ff1744' : '#ff6b2b',
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 30 * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function drawParticles(ctx) {
+  for (const p of particles) {
+    const sy = p.y - camera.y;
+    if (sy < -20 || sy > H + 20) continue;
+    ctx.globalAlpha = p.life * 0.8;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, sy, p.size * p.life, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ── Cloud System ──
+function initClouds() {
+  clouds = [];
+  for (let i = 0; i < 8; i++) {
+    clouds.push({
+      x: Math.random() * W,
+      y: Math.random() * -5000,
+      w: 80 + Math.random() * 120,
+      h: 20 + Math.random() * 30,
+      speed: 5 + Math.random() * 10,
+      opacity: 0.03 + Math.random() * 0.05,
+    });
+  }
+}
+
+function drawClouds(ctx) {
+  for (const c of clouds) {
+    const sy = c.y - camera.y;
+    if (sy < -60 || sy > H + 60) continue;
+    ctx.fillStyle = `rgba(255,255,255,${c.opacity})`;
+    ctx.beginPath();
+    ctx.ellipse(c.x, sy, c.w / 2, c.h / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function updateClouds(dt) {
+  for (const c of clouds) {
+    c.x += c.speed * dt;
+    if (c.x > W + c.w) c.x = -c.w;
+  }
+}
+
+// ── Background stars (visible at high altitude) ──
+function initStars() {
+  bgStars = [];
+  for (let i = 0; i < 60; i++) {
+    bgStars.push({
+      x: Math.random() * W,
+      y: -2000 - Math.random() * 8000,
+      size: 0.5 + Math.random() * 1.5,
+      twinkle: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+function drawStars(ctx) {
+  for (const s of bgStars) {
+    const sy = s.y - camera.y * 0.3;
+    if (sy < -10 || sy > H + 10) continue;
+    s.twinkle += 0.02;
+    const alpha = 0.3 + Math.sin(s.twinkle) * 0.2;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, sy, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ── Background Rendering ──
+function drawBackground(ctx) {
+  // Sky gradient that changes with altitude
+  const altFactor = Math.min(1, Math.abs(camera.y) / 5000);
+  const topR = Math.floor(10 - altFactor * 8);
+  const topG = Math.floor(8 - altFactor * 6);
+  const topB = Math.floor(15 + altFactor * 25);
+  const botR = Math.floor(40 - altFactor * 20);
+  const botG = Math.floor(25 - altFactor * 10);
+  const botB = Math.floor(20 + altFactor * 10);
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+  skyGrad.addColorStop(0, `rgb(${topR},${topG},${topB})`);
+  skyGrad.addColorStop(1, `rgb(${botR},${botG},${botB})`);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars at high altitude
+  if (altFactor > 0.3) drawStars(ctx);
+
+  // Distant mountains (parallax)
+  drawMountainLayer(ctx, 0.1, 0.15, 'rgba(30,22,18,0.6)', 200);
+  drawMountainLayer(ctx, 0.2, 0.25, 'rgba(40,30,22,0.5)', 150);
+  drawMountainLayer(ctx, 0.35, 0.4, 'rgba(50,38,28,0.4)', 100);
+
+  // Clouds
+  drawClouds(ctx);
+
+  // Rock wall texture
+  drawRockWall(ctx);
+}
+
+function drawMountainLayer(ctx, parallax, heightFactor, color, segWidth) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+
+  const offsetY = camera.y * parallax;
+  for (let x = 0; x <= W + segWidth; x += segWidth / 2) {
+    const noise = Math.sin(x * 0.008 + offsetY * 0.001) * 80 +
+                  Math.sin(x * 0.015 + offsetY * 0.002) * 40;
+    const y = H * (1 - heightFactor) + noise + offsetY * 0.05;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawRockWall(ctx) {
+  // Semi-transparent rock face
+  const wallLeft = W * 0.08;
+  const wallRight = W * 0.92;
+
+  const wallGrad = ctx.createLinearGradient(wallLeft, 0, wallRight, 0);
+  wallGrad.addColorStop(0, 'rgba(35,25,18,0.7)');
+  wallGrad.addColorStop(0.3, 'rgba(45,33,22,0.5)');
+  wallGrad.addColorStop(0.7, 'rgba(45,33,22,0.5)');
+  wallGrad.addColorStop(1, 'rgba(35,25,18,0.7)');
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(wallLeft, 0, wallRight - wallLeft, H);
+
+  // Vertical cracks
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const cx = wallLeft + (wallRight - wallLeft) * (0.15 + i * 0.18);
+    const offsetY = (camera.y * 0.8) % H;
+    ctx.beginPath();
+    for (let y = -50; y < H + 50; y += 20) {
+      const nx = cx + Math.sin((y + offsetY) * 0.05 + i) * 8;
+      if (y === -50) ctx.moveTo(nx, y);
+      else ctx.lineTo(nx, y);
+    }
+    ctx.stroke();
+  }
+}
+
+// ── Hold Generation ──
+let generatedUpTo = 0;
+
+function generateHolds(upToY) {
+  // Generate holds from generatedUpTo to upToY (negative = higher)
+  const startY = generatedUpTo;
+  const margin = W * 0.15;
+  const usableW = W - margin * 2;
+
+  // Track last hold x to keep holds reachable
+  let lastX = climber ? climber.x : W / 2;
+
+  let y = startY;
+  while (y > upToY) {
+    const heightAbs = Math.abs(y);
+    const difficulty = Math.min(1, heightAbs / 4000);
+
+    // Spacing increases with difficulty but stays reachable
+    const baseSpacing = 50;
+    const spacing = baseSpacing + difficulty * 30;
+    y -= spacing + Math.random() * 20;
+
+    // Number of holds per row
+    const holdsInRow = Math.max(1, Math.floor(3 - difficulty * 1.2) + (Math.random() < 0.4 ? 1 : 0));
+
+    for (let i = 0; i < holdsInRow; i++) {
+      // Keep at least one hold within horizontal reach of last position
+      let hx;
+      if (i === 0) {
+        // First hold in row: stay within reachable horizontal range
+        const maxDrift = Math.min(usableW * 0.4, HOLD_REACH * 0.6);
+        hx = lastX + (Math.random() - 0.5) * maxDrift * 2;
+        hx = Math.max(margin, Math.min(W - margin, hx));
+      } else {
+        hx = margin + Math.random() * usableW;
+      }
+      const hy = y + (Math.random() - 0.5) * 15;
+
+      // Choose hold type based on difficulty
+      // 用累积概率写法，确保各岩点类型的区间不会被高难度 difficulty 吃掉
+      let type;
+      const roll = Math.random();
+      const pRest   = 0.05 + difficulty * 0.02;                 // REST
+      const pPotion = pRest   + 0.03 + difficulty * 0.01;       // POTION
+      const pSmall  = pPotion + 0.10 + difficulty * 0.12;       // SMALL（随难度提升）
+      const pGood   = pSmall  + Math.max(0.08, 0.18 - difficulty * 0.05); // GOOD 至少保留 8%
+      const pDanger = pGood   + 0.05 + difficulty * 0.10;       // DANGER
+      if (roll < pRest)        type = 'REST';
+      else if (roll < pPotion) type = 'POTION';
+      else if (roll < pSmall)  type = 'SMALL';
+      else if (roll < pGood)   type = 'GOOD';
+      else if (roll < pDanger) type = 'DANGER';
+      else                     type = 'NORMAL';
+
+      // 反重叠：检查和"最近若干个已生成 hold"的距离，必要时左右挪一下，挪不开就放弃
+      const newCfg = HOLD_TYPES[type];
+      const newR = (newCfg.radiusMin + newCfg.radiusMax) / 2;
+      const BUFFER = 8; // 额外安全距离
+      let finalHx = hx, finalHy = hy;
+      let placed = false;
+      const checkRange = Math.min(40, holds.length); // 只查最近 40 个，避免 O(n²)
+      for (let attempt = 0; attempt < 8; attempt++) {
+        let overlap = false;
+        for (let k = holds.length - 1; k >= Math.max(0, holds.length - checkRange); k--) {
+          const oh = holds[k];
+          if (oh.y < finalHy - 120) break; // 段外太远直接停
+          const ohR = oh.radius || 14;
+          const minDist = newR + ohR + BUFFER;
+          const dx = oh.x - finalHx;
+          const dy = oh.y - finalHy;
+          if (dx * dx + dy * dy < minDist * minDist) {
+            overlap = true;
+            break;
+          }
+        }
+        if (!overlap) { placed = true; break; }
+        // 尝试横向挪开
+        finalHx += (Math.random() < 0.5 ? -1 : 1) * (newR * 2 + BUFFER);
+        finalHx = Math.max(margin, Math.min(W - margin, finalHx));
+        finalHy = hy + (Math.random() - 0.5) * 12;
+      }
+      if (!placed) continue; // 挪不开就跳过这个 hold（不生成）
+
+      holds.push(new Hold(finalHx, finalHy, type));
+      if (i === 0) lastX = finalHx;
+    }
+
+    // Hazards
+    if (heightAbs > 300) {
+      const hazardChance = 0.08 + difficulty * 0.15;
+      if (Math.random() < hazardChance) {
+        const hType = Math.random() < 0.5 ? HAZARD_BIRD : HAZARD_ROCK;
+        let hx = margin + Math.random() * usableW;
+        let hy = y + (Math.random() - 0.5) * 40;
+        // Hazard 也避开 hold（最近 40 个）
+        let hazardOK = true;
+        for (let k = holds.length - 1; k >= Math.max(0, holds.length - 40); k--) {
+          const oh = holds[k];
+          if (oh.y < hy - 120) break;
+          const dx = oh.x - hx;
+          const dy = oh.y - hy;
+          const minD = (oh.radius || 14) + 28;
+          if (dx * dx + dy * dy < minD * minD) { hazardOK = false; break; }
+        }
+        if (hazardOK) hazards.push(new Hazard(hx, hy, hType));
+      }
+    }
+  }
+
+  generatedUpTo = y;
+}
+
+// ── Find reachable holds ──
+function updateReachable() {
+  if (!climber || climber.falling) { reachableHolds = []; nearestHold = null; return; }
+
+  reachableHolds = [];
+  let minDist = Infinity;
+  nearestHold = null;
+
+  const reach = getEffectiveReach();
+  for (const h of holds) {
+    // Allow revisiting grabbed holds (can go back down)
+    // Skip the hold climber is currently on
+    if (Math.abs(h.x - climber.x) < 3 && Math.abs(h.y - climber.y) < 3) continue;
+    const dx = h.x - climber.x;
+    const dy = h.y - climber.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < reach) {
+      reachableHolds.push(h);
+      if (dist < minDist) {
+        minDist = dist;
+        nearestHold = h;
+      }
+    }
+  }
+}
+
+// ── Input Handling ──
+let mouseX = 0, mouseY = 0;
+
+function getClickedHold(cx, cy) {
+  // cy is screen coords
+  let best = null;
+  let bestDist = 60; // generous click tolerance
+
+  // First check reachable holds
+  for (const h of reachableHolds) {
+    const dx = cx - h.x;
+    const dy = cy - (h.y - camera.y);
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = h;
+    }
+  }
+
+  // If no reachable hold clicked, find nearest reachable hold to click point
+  if (!best && reachableHolds.length > 0) {
+    bestDist = Infinity;
+    for (const h of reachableHolds) {
+      const dx = cx - h.x;
+      const dy = cy - (h.y - camera.y);
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = h;
+      }
+    }
+    // Only allow if within reasonable screen distance
+    if (bestDist > 120) best = null;
+  }
+
+  return best;
+}
+
+function handleClick(cx, cy) {
+  if (state !== STATE.PLAYING || !climber || climber.falling) return;
+
+  const hold = getClickedHold(cx, cy);
+  if (!hold) return;
+
+  if (stamina <= 0) return;
+
+  // Check for hazards along path
+  const worldY = cy + camera.y;
+  for (const hz of hazards) {
+    if (!hz.active) continue;
+    // Simple line-of-path check
+    const midX = (climber.x + hold.x) / 2;
+    const midY = (climber.y + hold.y) / 2;
+    if (hz.hitTest(midX, midY) || hz.hitTest(hold.x, hold.y)) {
+      sfxHazard();
+      shakeAmount = 8;
+      stamina = Math.max(0, stamina - 25);
+      spawnParticle(hz.x, hz.y, 'danger', 8);
+      if (stamina <= 0) {
+        endGame('hazard');
+        return;
+      }
+    }
+  }
+
+  // Move to hold
+  climber.targetX = hold.x;
+  climber.targetY = hold.y;
+  hold.grabbed = true;
+
+  // Stamina cost (ignored during shield)
+  const dist = Math.sqrt((hold.x - climber.x) ** 2 + (hold.y - climber.y) ** 2);
+  const costMult = hold.type === 'SMALL' ? 1.5 : (hold.type === 'DANGER' ? 2 : 1);
+  if (staminaShieldTimer <= 0) {
+    stamina = Math.max(0, stamina - STAMINA_GRAB_COST * costMult);
+  }
+
+  // Height / score（受 赞助商 加成）
+  const heightGain = Math.max(0, Math.abs(hold.y) - maxHeight);
+  const isAscending = heightGain > 0; // ✅ 只有突破历史最高点才算"向上攀爬"
+  if (isAscending) {
+    maxHeight = Math.abs(hold.y);
+    score += Math.floor(heightGain * 0.5 * scoreMult);
+  }
+
+  // Combo（仅向上攀爬时累计连击，防止上下反复刷经验）
+  const now = performance.now();
+  if (isAscending) {
+    if (now - lastGrabTime < COMBO_TIMEOUT) {
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      score += Math.floor(combo * 5 * scoreMult);
+      if (combo >= 3) sfxCombo();
+    } else {
+      combo = 1;
+    }
+    lastGrabTime = now;
+  } else {
+    // 向下或平移抓点：连击清零但不发奖励
+    combo = 1;
+  }
+
+  // Streak (total consecutive grabs)
+  totalGrabs++;
+  // Streak 里程碑通知（10/25/50/100...）
+  if (totalGrabs === 10 || totalGrabs === 25 || totalGrabs === 50 || totalGrabs === 100 || (totalGrabs > 0 && totalGrabs % 100 === 0)) {
+    showNotice(`${totalGrabs} STREAK`, '连续攀登 · 保持节奏', 'streak', 1, 1.2);
+  }
+
+  // XP gain: 仅在向上攀爬时获得（base 5 + combo bonus，受 登山日记 加成）
+  if (isAscending) {
+    const xpGain = Math.ceil((5 + Math.floor(combo * 1.5)) * xpGainMult);
+    gainXP(xpGain);
+  }
+
+  // Height milestone
+  checkMilestone();
+
+  // Effects
+  sfxGrab();
+  spawnParticle(hold.x, hold.y, 'grab', 5);
+
+  // Rest hold
+  if (hold.type === 'REST') {
+    sfxRest();
+    spawnParticle(hold.x, hold.y, 'rest', 8);
+  }
+
+  // Potion — 5 second stamina immunity（受 药剂学 加成）
+  if (hold.type === 'POTION' && !hold.collected) {
+    hold.collected = true;
+    staminaShieldTimer = 5 * potionDurationMult;
+    playTone(1200, 0.1, 'sine', 0.08);
+    playTone(1500, 0.15, 'sine', 0.06);
+    spawnParticle(hold.x, hold.y, 'rest', 12);
+    spawnParticle(hold.x, hold.y, 'grab', 8);
+  }
+
+  // Danger hold - might crumble
+  if (hold.type === 'DANGER' && !dangerImmune && Math.random() < 0.3) {
+    setTimeout(() => {
+      if (climber && !climber.falling && state === STATE.PLAYING &&
+          Math.abs(climber.x - hold.x) < 5 && Math.abs(climber.y - hold.y) < 5) {
+        spawnParticle(hold.x, hold.y, 'danger', 10);
+        sfxHazard();
+        shakeAmount = 10;
+        stamina = 0;
+        endGame('danger');
+      }
+    }, 800 + Math.random() * 500);
+  }
+}
+
+function triggerFall() {
+  if (!climber || climber.falling) return;
+  // 岩钉腰带：首次坠落自动挽救
+  if (deathSave > 0) {
+    deathSave--;
+    stamina = getMaxStamina();
+    staminaShieldTimer = 3; // 救援后给 3 秒无敌缓冲
+    shakeAmount = 6;
+    spawnParticle(climber.x, climber.y, 'rest', 16);
+    playTone(880, 0.2, 'sine', 0.1);
+    setTimeout(() => playTone(1320, 0.25, 'sine', 0.08), 120);
+    showStreakMessage('岩钉腰带 · 挽救一次!', '#ffd166');
+    return;
+  }
+  climber.falling = true;
+  climber.fallVel = 0;
+  sfxFall();
+  shakeAmount = 12;
+
+  setTimeout(() => {
+    endGame('fall');
+  }, 1500);
+}
+
+canvas.addEventListener('click', e => {
+  if (state !== STATE.PLAYING) return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = (e.clientX - rect.left);
+  const cy = (e.clientY - rect.top);
+  handleClick(cx, cy);
+});
+
+canvas.addEventListener('touchstart', e => {
+  if (state !== STATE.PLAYING) return;
+  e.preventDefault();
+  const touch = e.touches[0];
+  const rect = canvas.getBoundingClientRect();
+  const cx = (touch.clientX - rect.left);
+  const cy = (touch.clientY - rect.top);
+  handleClick(cx, cy);
+}, { passive: false });
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  mouseY = e.clientY - rect.top;
+});
+
+// ── Game Loop ──
+let lastTime = 0;
+
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+  lastTime = timestamp;
+
+  if (state === STATE.PLAYING) {
+    update(dt);
+  } else if (state === STATE.LEVELUP) {
+    // Still render but don't update game logic
+    updateClouds(dt);
+  }
+
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  gameTime += dt;
+
+  if (!climber) return;
+
+  climber.update(dt);
+
+  // Camera follows climber
+  camera.targetY = climber.y - H * 0.6;
+  if (camera.targetY > 0) camera.targetY = 0;
+  camera.y += (camera.targetY - camera.y) * 4 * dt;
+
+  // Generate ahead
+  generateHolds(camera.y - H * 2);
+
+  // Update reachable
+  updateReachable();
+
+  // Stamina drain
+  if (!climber.falling) {
+    // Stamina shield countdown
+    if (staminaShieldTimer > 0) {
+      staminaShieldTimer -= dt;
+    }
+
+    // Check if on rest hold
+    let onRest = false;
+    for (const h of holds) {
+      if (h.grabbed && h.type === 'REST' &&
+          Math.abs(climber.x - h.x) < 10 && Math.abs(climber.y - h.y) < 10) {
+        onRest = true;
+        break;
+      }
+    }
+
+    if (onRest) {
+      stamina = Math.min(getMaxStamina(), stamina + STAMINA_REST_RATE * (1 + restBonus) * dt);
+    } else if (staminaShieldTimer <= 0) {
+      // 净消耗 = 基础消耗 - 被动回复，且保底 0.4/s 确保体力终会耗尽
+      const netDrain = Math.max(0.4, getEffectiveDrain() - (passiveRegen || 0));
+      stamina = Math.max(0, stamina - netDrain * dt);
+    }
+
+    if (stamina <= 0) {
+      endGame('stamina');
+    }
+  }
+
+  // Update hazards
+  for (const hz of hazards) {
+    hz.update(dt);
+    // Check collision with climber
+    if (hz.active && !climber.falling && hz.hitTest(climber.x, climber.y)) {
+      sfxHazard();
+      shakeAmount = 8;
+      stamina = Math.max(0, stamina - 30);
+      spawnParticle(hz.x, hz.y, 'danger', 6);
+      hz.active = false;
+      if (stamina <= 0) endGame('hazard');
+    }
+  }
+
+  // Particles & clouds
+  updateParticles(dt);
+  updateClouds(dt);
+
+  // Shake decay
+  shakeAmount *= Math.pow(0.05, dt);
+  if (shakeAmount < 0.1) shakeAmount = 0;
+
+  // Cleanup distant holds/hazards
+  const cleanY = camera.y + H * 2;
+  holds = holds.filter(h => h.y < cleanY + 200);
+  hazards = hazards.filter(h => h.y < cleanY + 200);
+
+  // Update HUD
+  updateHUD();
+
+  // 统一通知计时器
+  if (noticeTimer > 0) {
+    noticeTimer -= dt;
+    if (noticeTimer <= 0) {
+      hideNotice();
+    }
+  }
+}
+
+function render() {
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.save();
+  if (shakeAmount > 0) {
+    ctx.translate(
+      (Math.random() - 0.5) * shakeAmount,
+      (Math.random() - 0.5) * shakeAmount
+    );
+  }
+
+  drawBackground(ctx);
+
+  if (state === STATE.PLAYING || state === STATE.OVER || state === STATE.LEVELUP) {
+    // Draw rope trail
+    drawRopeTrail(ctx);
+
+    // Draw hazards
+    for (const hz of hazards) {
+      if (hz.active) hz.draw(ctx);
+    }
+
+    // Draw connection lines to reachable holds
+    if (climber && !climber.falling && reachableHolds.length > 0) {
+      for (const h of reachableHolds) {
+        const isNearest = h === nearestHold;
+        const alpha = isNearest ? 0.25 : 0.08;
+        ctx.strokeStyle = isNearest ? `rgba(0,229,255,${alpha})` : `rgba(255,255,255,${alpha})`;
+        ctx.lineWidth = isNearest ? 1.5 : 0.8;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(climber.x, climber.y - camera.y);
+        ctx.lineTo(h.x, h.y - camera.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Draw holds
+    for (const h of holds) {
+      const isReachable = reachableHolds.includes(h);
+      const isNearest = h === nearestHold;
+      h.draw(ctx, isReachable, isNearest);
+    }
+
+    // Draw particles
+    drawParticles(ctx);
+
+    // Draw climber
+    if (climber) {
+      climber.draw(ctx);
+      drawStaminaRing(ctx, climber);
+    }
+  }
+
+  // Altitude lines
+  if (state === STATE.PLAYING) {
+    drawAltitudeMarkers(ctx);
+  }
+
+  ctx.restore();
+}
+
+function drawRopeTrail(ctx) {
+  if (!climber) return;
+  // Draw a subtle rope from bottom
+  const startY = 100 - camera.y;
+  const endY = climber.y - camera.y;
+
+  if (startY < 0 && endY < 0) return;
+
+  ctx.strokeStyle = 'rgba(180,140,80,0.15)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(W / 2, Math.max(startY, H));
+  ctx.lineTo(climber.x, Math.min(endY, H));
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// 体力弧环：围绕角色头顶，左上 → 右上的半圆，按体力百分比填充
+function drawStaminaRing(ctx, climber) {
+  if (climber.falling) return;
+  const cx = climber.x;
+  const cy = climber.y - camera.y - 30; // 大致在头顶
+  const radius = 32;
+  const thickness = 5;
+  const pct = Math.max(0, Math.min(1, stamina / getMaxStamina()));
+
+  // 半圆弧：从 PI（左）到 2*PI（右），即上半圆
+  const startA = Math.PI;
+  const endA = 2 * Math.PI;
+  const fullLen = endA - startA;
+  const fillEnd = startA + fullLen * pct;
+
+  ctx.save();
+
+  // 底层轨道（暗色）
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = thickness + 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, startA, endA);
+  ctx.stroke();
+
+  // 已填充部分的颜色：shield>低血量>正常
+  let fillColor = '#39ff14';           // 正常绿
+  let glowColor = 'rgba(57,255,20,0.55)';
+  if (staminaShieldTimer > 0) {
+    fillColor = '#00e5ff';             // 护盾青
+    glowColor = 'rgba(0,229,255,0.7)';
+  } else if (pct < 0.3) {
+    // 低血闪烁
+    const flash = 0.6 + Math.sin(performance.now() / 120) * 0.4;
+    fillColor = `rgba(255,${Math.floor(60 + 40 * flash)},60,1)`;
+    glowColor = `rgba(255,80,60,${0.5 + 0.3 * flash})`;
+  }
+
+  // 发光
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = 8;
+  ctx.strokeStyle = fillColor;
+  ctx.lineWidth = thickness;
+  ctx.lineCap = 'round';
+  if (pct > 0.01) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startA, fillEnd);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // 两端小圆点
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.arc(cx + radius * Math.cos(startA), cy + radius * Math.sin(startA), 2, 0, Math.PI * 2);
+  ctx.arc(cx + radius * Math.cos(endA), cy + radius * Math.sin(endA), 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawAltitudeMarkers(ctx) {
+  ctx.font = "10px 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace";
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.textAlign = 'left';
+
+  const step = 100;
+  const startAlt = Math.floor((-camera.y) / step) * step;
+
+  for (let alt = startAlt - step * 2; alt < startAlt + H / 2 + step * 2; alt += step) {
+    if (alt <= 0) continue;
+    const sy = -alt - camera.y;
+    if (sy < 0 || sy > H) continue;
+
+    ctx.fillText(`${Math.floor(alt / 10)}m`, 8, sy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(40, sy);
+    ctx.lineTo(W - 10, sy);
+    ctx.stroke();
+  }
+}
+
+function updateHUD() {
+  const heightM = Math.floor(maxHeight / 10);
+  document.getElementById('hudHeight').textContent = `${heightM} m`;
+  document.getElementById('hudScore').textContent = score;
+
+  const staminaEl = document.getElementById('staminaFill');
+  const staminaPct = (stamina / getMaxStamina()) * 100;
+  staminaEl.style.width = `${staminaPct}%`;
+  staminaEl.classList.toggle('low', staminaPct < 30);
+
+  const comboEl = document.getElementById('hudCombo');
+  if (combo >= 2 && performance.now() - lastGrabTime < COMBO_TIMEOUT) {
+    comboEl.textContent = `${combo}x COMBO`;
+  } else {
+    comboEl.textContent = '';
+  }
+
+  // Level & XP（竖向进度条用 height）
+  document.getElementById('hudLevel').textContent = `Lv.${level}`;
+  const xpPct = (xp / xpToNext) * 100;
+  document.getElementById('xpFill').style.height = `${xpPct}%`;
+
+  // Stamina shield indicator
+  const barFill = document.getElementById('staminaFill');
+  if (staminaShieldTimer > 0) {
+    barFill.style.background = 'var(--accent-cyan)';
+    barFill.style.boxShadow = '0 0 12px rgba(0,229,255,0.6)';
+  } else if (staminaPct < 30) {
+    barFill.style.background = '';
+    barFill.style.boxShadow = '';
+  } else {
+    barFill.style.background = '';
+    barFill.style.boxShadow = '';
+  }
+
+  // Streak display 已合并到通知系统（在 totalGrabs 达到里程碑时弹一次）
+  // 具体触发在 totalGrabs++ 附近
+
+  // Oxygen indicator (每 500m 降 5%，最低 10%)
+  const altitudeM = maxHeight / 10;
+  const oxygenPct = Math.max(10, Math.floor(100 - Math.floor(altitudeM / 500) * 5));
+  const oxyEl = document.getElementById('hudOxygen');
+  oxyEl.textContent = `${oxygenPct}%`;
+  if (oxygenPct <= 40) {
+    oxyEl.style.color = '#ff8a65';
+  } else if (oxygenPct <= 60) {
+    oxyEl.style.color = '#ffcc80';
+  } else {
+    oxyEl.style.color = '#80cbc4';
+  }
+}
+
+// ── Game Flow ──
+function startGame() {
+  initAudio();
+
+  state = STATE.PLAYING;
+  camera = { y: 0, targetY: 0 };
+  holds = [];
+  hazards = [];
+  particles = [];
+  score = 0;
+  maxHeight = 0;
+  combo = 0;
+  maxCombo = 0;
+  stamina = 100;
+  gameTime = 0;
+  lastGrabTime = 0;
+  shakeAmount = 0;
+  generatedUpTo = 50;
+  reachableHolds = [];
+  nearestHold = null;
+
+  // Reset level/XP
+  xp = 0;
+  level = 1;
+  xpToNext = calcXpToNext(1);
+  totalGrabs = 0;
+  lastMilestone = 0;
+  noticeTimer = 0;
+  noticePriority = 0;
+  staminaShieldTimer = 0;
+  reachBonus = 0;
+  maxStaminaBonus = 0;
+  drainReduction = 0;
+  passiveRegen = 0;
+  restBonus = 0;
+  deathSave = 0;
+  potionDurationMult = 1;
+  xpGainMult = 1;
+  scoreMult = 1;
+  dangerImmune = false;
+  unlockedMountains = new Set();
+
+  // Hide popups
+  hideNotice();
+  document.getElementById('levelUpScreen').classList.add('hidden');
+
+  // Create initial hold and climber
+  const startX = W / 2;
+  const startY = 0;
+  const startHold = new Hold(startX, startY, 'REST');
+  startHold.grabbed = true;
+  holds.push(startHold);
+
+  climber = new Climber(startX, startY);
+
+  // Generate initial holds
+  generateHolds(-H * 3);
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameOverScreen').classList.add('hidden');
+  document.getElementById('hud').classList.add('active');
+  document.getElementById('helpFab').classList.add('hidden');
+}
+
+function endGame(reason) {
+  state = STATE.OVER;
+  document.getElementById('hud').classList.remove('active');
+  document.getElementById('helpFab').classList.add('hidden');
+  hideNotice();
+
+  const heightM = Math.floor(maxHeight / 10);
+  document.getElementById('finalHeight').textContent = `${heightM}m`;
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalCombo').textContent = `${maxCombo}x`;
+  document.getElementById('finalTime').textContent = `${Math.floor(gameTime)}s`;
+  document.getElementById('finalLevel').textContent = `Lv.${level}`;
+  document.getElementById('finalGrabs').textContent = totalGrabs;
+
+  // 展示本局解锁的名山（按高度排序取最高几座）
+  const mtEl = document.getElementById('finalMountains');
+  if (mtEl) {
+    const unlocked = MOUNTAINS.filter(m => unlockedMountains.has(m.m));
+    if (unlocked.length > 0) {
+      const top = unlocked.slice(-5); // 最高的 5 座
+      mtEl.innerHTML = '🏔️ 本局登顶高度：<br>' +
+        top.map(m => `<span style="color:#ffd166">${m.name}</span> · ${m.region} · ${m.m}m`).join('<br>');
+    } else {
+      mtEl.innerHTML = '';
+    }
+  }
+
+  // 动态死因文案
+  const titleText = {
+    stamina: '安全回到地面',
+    fall:    '抓空了',
+    hazard:  '被击落',
+    danger:  '岩点崩塌'
+  }[reason] || '直升机来了';
+  const reasonText = {
+    stamina: '体力耗尽，你回到了初始营地',
+    fall:    '抓空了 — 一次失误就足以让你回到地面',
+    hazard:  '被飞来的意外击中，没能稳住身体',
+    danger:  '那块岩点碎了，你来不及换手'
+  }[reason] || '你平安回到地面';
+  const title = document.getElementById('goTitle');
+  const sub = document.querySelector('#gameOverScreen .go-subtitle');
+  if (title) title.textContent = titleText;
+  if (sub) sub.textContent = `${reasonText} · 本次攀登数据`;
+
+  setTimeout(() => {
+    document.getElementById('gameOverScreen').classList.remove('hidden');
+  }, 400);
+}
+
+// ── Event Listeners ──
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('retryBtn').addEventListener('click', startGame);
+
+// ── 帮助浮层 ──
+let _helpPrevState = null;
+function openHelp() {
+  _helpPrevState = state;
+  // 游戏中打开则临时切到 LEVELUP 状态（复用已有暂停逻辑：不跑 update）
+  if (state === STATE.PLAYING) state = STATE.LEVELUP;
+  document.getElementById('helpModal').classList.remove('hidden');
+}
+function closeHelp() {
+  document.getElementById('helpModal').classList.add('hidden');
+  // 只在原本是 PLAYING 时恢复；否则保持现状（避免打断 LEVELUP/OVER/MENU）
+  if (_helpPrevState === STATE.PLAYING) state = STATE.PLAYING;
+  _helpPrevState = null;
+}
+document.getElementById('helpFab').addEventListener('click', openHelp);
+document.getElementById('helpCloseBtn').addEventListener('click', closeHelp);
+// 点击遮罩空白处也可关闭
+document.getElementById('helpModal').addEventListener('click', function(e){
+  if (e.target === this) closeHelp();
+});
+
+// 开始页「邀请朋友」按钮：简单复制链接+宣传语
+var startShareBtn = document.getElementById('startShareBtn');
+if (startShareBtn) {
+  startShareBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var url = getShareUrl();
+    var text = '🧗‍♂️ 推荐一个小游戏：峰顶之路 Summit Rush\n单手攀岩挑战，21座中国名山等你征服 🏔️\n' + url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('邀请文案已复制 ✓');
+      }).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+}
+
+// ── 分享功能：Toast ──
+function showToast(msg) {
+  var toast = document.getElementById('copyToast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){
+    toast.classList.remove('show');
+  }, 2200);
+}
+
+// ── 分享功能：构建炫耀文案 ──
+function buildShareText() {
+  var heightM = Math.floor(maxHeight / 10);
+  var url = getShareUrl();
+  // 根据高度生成不同档位的自夸文案
+  var brag;
+  if (heightM >= 8000) brag = '🏆 我爬到了 ' + heightM + 'm，珠峰在脚下！';
+  else if (heightM >= 5000) brag = '🏔️ 冲到 ' + heightM + 'm，雪线之上的风景只属于攀登者';
+  else if (heightM >= 3000) brag = '⛰️ 登顶 ' + heightM + 'm，这次是认真的';
+  else if (heightM >= 1000) brag = '🧗 ' + heightM + 'm，我的纪录在刷新';
+  else brag = '🧗‍♂️ 刚爬了 ' + heightM + 'm，来试试你能爬多高？';
+
+  return brag + '\n\n得分 ' + score + ' · Lv.' + level + ' · 连击 ' + maxCombo + 'x\n\n《峰顶之路》单手攀岩挑战 👇\n' + url;
+}
+
+// ── 分享功能：复制战绩文案 ──
+document.getElementById('shareTextBtn').addEventListener('click', function(){
+  var text = buildShareText();
+  // 优先用现代 API
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      showToast('已复制 ✓ 到微信粘贴即可');
+    }).catch(function(){
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+});
+
+function fallbackCopy(text) {
+  // 降级方案：textarea + execCommand
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '0';
+  ta.setAttribute('readonly', '');
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  try {
+    var ok = document.execCommand('copy');
+    showToast(ok ? '已复制 ✓ 到微信粘贴即可' : '请手动复制文案');
+  } catch(err) {
+    showToast('请手动复制文案');
+  }
+  document.body.removeChild(ta);
+}
+
+// ── 分享功能：生成战绩图 ──
+document.getElementById('shareImgBtn').addEventListener('click', function(){
+  drawShareImage();
+  document.getElementById('shareModal').classList.remove('hidden');
+});
+
+document.getElementById('shareModalClose').addEventListener('click', function(){
+  document.getElementById('shareModal').classList.add('hidden');
+});
+
+function drawShareImage() {
+  var cvs = document.getElementById('shareCanvas');
+  var ctx = cvs.getContext('2d');
+  var W = cvs.width;   // 600
+  var H = cvs.height;  // 900
+
+  // 背景：垂直渐变（深夜 → 橙色山脚）
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a0806');
+  bg.addColorStop(0.6, '#1a1410');
+  bg.addColorStop(1, '#3d1f0a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 装饰：山峰剪影
+  ctx.fillStyle = 'rgba(255,107,43,0.18)';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.72);
+  ctx.lineTo(W * 0.25, H * 0.52);
+  ctx.lineTo(W * 0.45, H * 0.62);
+  ctx.lineTo(W * 0.65, H * 0.44);
+  ctx.lineTo(W * 0.85, H * 0.58);
+  ctx.lineTo(W, H * 0.50);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // 近处山峰
+  ctx.fillStyle = 'rgba(255,107,43,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.85);
+  ctx.lineTo(W * 0.3, H * 0.72);
+  ctx.lineTo(W * 0.55, H * 0.80);
+  ctx.lineTo(W * 0.8, H * 0.70);
+  ctx.lineTo(W, H * 0.78);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // 星星
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (var i = 0; i < 40; i++) {
+    var sx = (i * 137) % W;
+    var sy = (i * 79) % (H * 0.4);
+    var sr = (i % 3) * 0.7 + 0.5;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 顶部标题
+  ctx.textAlign = 'center';
+  ctx.font = '600 22px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('峰顶之路 · Summit Rush', W / 2, 56);
+
+  // 主数据：高度（超大）
+  var heightM = Math.floor(maxHeight / 10);
+  ctx.font = '900 160px "SF Mono", Menlo, monospace';
+  var grad = ctx.createLinearGradient(0, 120, 0, 260);
+  grad.addColorStop(0, '#ff6b2b');
+  grad.addColorStop(1, '#ffd166');
+  ctx.fillStyle = grad;
+  ctx.fillText(heightM, W / 2, 260);
+
+  ctx.font = '600 28px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillText('米 · METERS', W / 2, 300);
+
+  // 称号（按高度）
+  var title;
+  if (heightM >= 8000) title = '🏆 登顶珠峰';
+  else if (heightM >= 5000) title = '❄️ 雪线征服者';
+  else if (heightM >= 3000) title = '⛰️ 高海拔挑战者';
+  else if (heightM >= 1000) title = '🧗 热血攀岩手';
+  else if (heightM >= 300) title = '💪 初露锋芒';
+  else title = '🌱 勇敢起步';
+
+  ctx.font = '700 36px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText(title, W / 2, 360);
+
+  // 分隔线
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(60, 395);
+  ctx.lineTo(W - 60, 395);
+  ctx.stroke();
+
+  // 四格数据
+  var stats = [
+    { label: '得分', value: String(score) },
+    { label: '最大连击', value: maxCombo + 'x' },
+    { label: '等级', value: 'Lv.' + level },
+    { label: '耗时', value: Math.floor(gameTime) + 's' }
+  ];
+  var sx0 = 60, sy0 = 440;
+  var cw = (W - 120) / 2;
+  var ch = 100;
+  stats.forEach(function(s, i){
+    var x = sx0 + (i % 2) * cw;
+    var y = sy0 + Math.floor(i / 2) * ch;
+    ctx.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.label, x + cw / 2, y + 28);
+    ctx.font = '800 42px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(s.value, x + cw / 2, y + 72);
+  });
+
+  // 底部挑战文字
+  ctx.font = '600 24px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#ff6b2b';
+  ctx.textAlign = 'center';
+  var challenge;
+  if (heightM >= 5000) challenge = '你敢来挑战我的纪录吗？';
+  else if (heightM >= 1000) challenge = '来和我比比谁爬得更高 →';
+  else challenge = '一起来爬山吧 →';
+  ctx.fillText(challenge, W / 2, 710);
+
+  // ── 二维码区域 ──
+  var shareUrl = getShareUrl(); // 本地预览时自动切换为线上 CDN 地址
+  var qrSize = 160;
+  var qrX = (W - qrSize) / 2;
+  var qrY = 735;
+
+  // 二维码白色底卡
+  ctx.fillStyle = '#ffffff';
+  var pad = 12;
+  ctx.fillRect(qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2);
+
+  // 绘制二维码（用 qrcode-generator）
+  try {
+    var qr = qrcode(0, 'M'); // 自适应版本, 纠错级别 M
+    qr.addData(shareUrl);
+    qr.make();
+    var modCount = qr.getModuleCount();
+    var cellSize = qrSize / modCount;
+    ctx.fillStyle = '#0a0806';
+    for (var r = 0; r < modCount; r++) {
+      for (var c = 0; c < modCount; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(
+            Math.floor(qrX + c * cellSize),
+            Math.floor(qrY + r * cellSize),
+            Math.ceil(cellSize),
+            Math.ceil(cellSize)
+          );
+        }
+      }
+    }
+  } catch(err) {
+    // 二维码失败：显示占位文字
+    ctx.fillStyle = '#666';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('二维码加载中', qrX + qrSize / 2, qrY + qrSize / 2);
+  }
+
+  // 二维码说明文字
+  ctx.font = '500 16px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.textAlign = 'center';
+  ctx.fillText('长按识别二维码 · 开始挑战', W / 2, qrY + qrSize + 28);
+
+  // 山形装饰：右上角 logo
+  ctx.strokeStyle = 'rgba(255,107,43,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W - 70, 60);
+  ctx.lineTo(W - 50, 30);
+  ctx.lineTo(W - 30, 60);
+  ctx.stroke();
+
+  // ── 转成 <img>（关键：微信只识别 IMG 的长按菜单）──
+  try {
+    var dataUrl = cvs.toDataURL('image/png');
+    var imgEl = document.getElementById('shareImgOut');
+    imgEl.src = dataUrl;
+  } catch(e) {
+    console.error('toDataURL failed:', e);
+  }
+}
+
+// Init
+initClouds();
+initStars();
+requestAnimationFrame(gameLoop);
+</script>
+
+<!-- ========== 微信 H5 环境适配 ========== -->
+<script>
+(function(){
+  // 禁用微信/浏览器默认手势：双指缩放、长按菜单、下拉刷新
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, { passive:false });
+  document.addEventListener('gesturechange', function(e){ e.preventDefault(); }, { passive:false });
+  // 只对游戏画布禁用右键菜单，放过 <img> 让微信长按"保存图片/转发"菜单能出现
+  document.addEventListener('contextmenu', function(e){
+    if (e.target && e.target.tagName === 'IMG') return; // 允许图片长按菜单
+    e.preventDefault();
+  });
+
+  // 禁止双击放大（但跳过 IMG，避免干扰长按）
+  var lastTouch = 0;
+  document.addEventListener('touchend', function(e){
+    if (e.target && e.target.tagName === 'IMG') return;
+    var now = Date.now();
+    if (now - lastTouch <= 300) { e.preventDefault(); }
+    lastTouch = now;
+  }, { passive:false });
+
+  // 禁止 body 滚动 / 下拉刷新
+  document.body.addEventListener('touchmove', function(e){
+    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'IMG') {
+      e.preventDefault();
+    }
+  }, { passive:false });
+
+  // 检测微信环境
+  var ua = navigator.userAgent.toLowerCase();
+  var isWeixin = ua.indexOf('micromessenger') !== -1;
+  var isIOS = /iphone|ipad|ipod/.test(ua);
+  if (isWeixin) {
+    document.documentElement.classList.add('in-weixin');
+    // X5 内核全屏（仅安卓有效）
+    if (typeof WeixinJSBridge !== 'undefined') {
+      WeixinJSBridge.invoke('setFullScreen', { fullScreen: 1 });
+    } else {
+      document.addEventListener('WeixinJSBridgeReady', function(){
+        WeixinJSBridge.invoke('setFullScreen', { fullScreen: 1 });
+      });
+    }
+    // iOS 微信无法隐藏顶部导航栏，给 HUD 加额外 padding 避让
+    if (isIOS) {
+      document.documentElement.classList.add('in-weixin-ios');
+      var style = document.createElement('style');
+      style.textContent =
+        '#hud{padding-top:calc(env(safe-area-inset-top,0px) + 56px) !important;}' +
+        '#startScreen,#gameOverScreen,#pauseScreen{padding-top:calc(env(safe-area-inset-top,0px) + 56px);}';
+      document.head.appendChild(style);
+    }
+  }
+})();
+</script>
+
+<!-- ========== 微信分享 JS-SDK（可选，需要服务端签名） ==========
+  如需自定义"分享给朋友 / 朋友圈"卡片（标题、描述、缩略图），请：
+  1. 在微信公众平台 > 公众号设置 > JS接口安全域名 配置你的域名
+  2. 后端用 appId + appSecret 获取 access_token -> jsapi_ticket -> 签名
+  3. 取消下面脚本注释，把 signature 配置填上
+
+<script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+<script>
+wx.config({
+  debug: false,
+  appId: 'YOUR_APPID',
+  timestamp: 0,
+  nonceStr: '',
+  signature: '',
+  jsApiList: ['updateAppMessageShareData', 'updateTimelineShareData']
+});
+wx.ready(function(){
+  var shareData = {
+    title: '峰顶之路 — 我爬到了 XXX m！',
+    desc: '单手攀岩挑战，登顶中国21座名山，你能爬多高？',
+    link: getShareUrl(),
+    imgUrl: ONLINE_URL + 'share-cover.png'
+  };
+  wx.updateAppMessageShareData(shareData);
+  wx.updateTimelineShareData(shareData);
+});
+</script>
+-->
+</body>
+</html>
