@@ -12,13 +12,13 @@
 <meta name="full-screen" content="yes">
 <meta name="screen-orientation" content="portrait">
 <!-- 微信/社交分享 Meta -->
-<meta name="description" content="🏔️ 从中山陵到珠穆朗玛，21座中国名山等你征服！单手攀岩挑战，敢来PK高度纪录吗？">
+<meta name="description" content="单手攀岩挑战，完成 21 个高度里程碑。">
 <meta property="og:title" content="峰顶之路｜你能爬多高？">
-<meta property="og:description" content="🏔️ 单手攀岩挑战！21座中国名山从中山陵到珠峰，比比谁先登顶。">
+<meta property="og:description" content="单手攀岩挑战，完成 21 个高度里程碑。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mynameisspiderman266-stack.github.io/summit-rush-play/">
 <meta itemprop="name" content="峰顶之路｜你能爬多高？">
-<meta itemprop="description" content="🏔️ 21座中国名山攀岩挑战！">
+<meta itemprop="description" content="单手攀岩挑战，完成 21 个高度里程碑。">
 <title>峰顶之路｜你能爬多高？</title>
 <style>
   /* 字体使用系统栈，避免微信内加载 Google Fonts 出现白屏/闪烁 */
@@ -41,16 +41,18 @@
     width: 100%; height: 100%;
     overflow: hidden;
     background: var(--bg-deep);
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    touch-action: auto;
+    overscroll-behavior: none;
   }
 
   canvas {
     display: block;
     width: 100%; height: 100%;
     cursor: crosshair;
+    touch-action: none;
   }
 
   /* ── Overlays ── */
@@ -72,7 +74,7 @@
   .title-group { text-align: center; margin-bottom: 18px; }
 
   .title-cn {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
     font-size: clamp(2.4rem, 7vw, 4.5rem);
     color: #fff;
@@ -82,7 +84,7 @@
   }
 
   .title-en {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 900;
     font-size: clamp(0.7rem, 2vw, 1rem);
     color: var(--accent-orange);
@@ -100,7 +102,7 @@
   }
 
   .start-btn {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(0.9rem, 2.5vw, 1.1rem);
     letter-spacing: 0.2em;
@@ -136,7 +138,7 @@
     box-sizing: border-box;
   }
   .hold-guide-title {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
     font-size: clamp(0.9rem, 2.6vw, 1.05rem);
     color: var(--accent-gold);
@@ -155,7 +157,7 @@
     align-items: center;
     justify-content: flex-start;
     gap: 12px;
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     width: auto;
   }
   .hg-rock {
@@ -195,7 +197,7 @@
     color: var(--accent-gold);
     font-size: 22px;
     font-weight: 700;
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    font-family: system-ui, sans-serif;
     cursor: pointer;
     z-index: 80;
     display: flex;
@@ -218,7 +220,7 @@
     justify-content: center;
     padding: 16px;
     transition: opacity 0.25s;
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
   .help-modal.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -328,7 +330,7 @@
   }
 
   .go-title {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
     font-size: clamp(1.5rem, 4.5vw, 2.6rem);
     color: var(--accent-gold);
@@ -361,10 +363,10 @@
     color: rgba(255,255,255,0.35);
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
   }
   .stat-value {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(1.2rem, 3vw, 1.6rem);
     color: var(--accent-gold);
@@ -372,7 +374,7 @@
   }
 
   .retry-btn {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(0.8rem, 2vw, 0.95rem);
     letter-spacing: 0.2em;
@@ -401,14 +403,14 @@
   .hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; }
 
   .hud-label {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-size: clamp(0.5rem, 1.3vw, 0.6rem);
     color: rgba(255,255,255,0.4);
     letter-spacing: 0.15em;
     text-transform: uppercase;
   }
   .hud-value {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(1rem, 2.5vw, 1.3rem);
     color: #fff;
@@ -436,7 +438,7 @@
   }
 
   .combo-display {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 900;
     font-size: clamp(0.8rem, 2vw, 1rem);
     color: var(--accent-cyan);
@@ -452,7 +454,7 @@
   }
 
   .lu-title {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 900;
     font-size: clamp(1.5rem, 4vw, 2.4rem);
     color: var(--accent-gold);
@@ -465,7 +467,7 @@
     font-size: clamp(0.75rem, 1.8vw, 0.9rem);
     color: rgba(255,255,255,0.45);
     margin-bottom: 28px;
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .lu-cards {
@@ -518,7 +520,7 @@
     line-height: 1;
   }
   .lu-card-name {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 700;
     font-size: clamp(0.95rem, 3.2vw, 1.15rem);
     color: #fff;
@@ -526,7 +528,7 @@
     letter-spacing: 0.04em;
   }
   .lu-card-desc {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: clamp(0.78rem, 2.6vw, 0.95rem);
     color: rgba(255,255,255,0.7);
     line-height: 1.45;
@@ -552,7 +554,7 @@
   .xp-vertical.active { opacity: 1; }
 
   .xp-vertical .hud-level {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(0.7rem, 1.8vw, 0.85rem);
     color: var(--accent-gold);
@@ -578,7 +580,7 @@
     box-shadow: 0 0 8px rgba(255,215,0,0.5);
   }
   .xp-vertical .xp-label {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-size: clamp(0.5rem, 1.2vw, 0.58rem);
     color: rgba(255,255,255,0.4);
     letter-spacing: 0.18em;
@@ -588,7 +590,7 @@
   }
 
   .hud-level {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 700;
     font-size: clamp(0.7rem, 1.8vw, 0.85rem);
     color: var(--accent-gold);
@@ -616,7 +618,7 @@
   }
   .notice.show { opacity: 1; transform: translate(-50%, 0); }
   .notice-main {
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
     font-weight: 800;
     font-size: clamp(1.2rem, 4.2vw, 2.0rem);
     color: rgba(255,255,255,0.95);
@@ -630,7 +632,7 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     margin-top: 4px;
-    font-family: 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
   }
   .notice.mountain .notice-main { color: #ffd166; }
   .notice.milestone .notice-main { color: var(--accent-orange, #ff6b2b); }
@@ -649,7 +651,7 @@
     justify-content: center;
   }
   .share-btn {
-    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 600;
     font-size: clamp(0.75rem, 1.8vw, 0.88rem);
     letter-spacing: 0.04em;
@@ -773,9 +775,784 @@
     font-family: inherit;
   }
   .share-modal-close:active { background: rgba(255,255,255,0.2); }
+  /* Language controls and text fit shared by both locales. */
+  .language-switch {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: 50%; transform: translateX(-50%); z-index: 35;
+    display: flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(255, 215, 0, .24); border-radius: 20px;
+    background: rgba(20, 16, 12, .92);
+  }
+  .language-switch button {
+    border: 0; border-radius: 15px; padding: 6px 10px;
+    background: transparent; color: #ddd; font: 600 12px system-ui, sans-serif;
+    white-space: nowrap; cursor: pointer;
+  }
+  .language-switch button[aria-pressed="true"] { background: #ffd166; color: #20150b; }
+  .language-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #startScreen, #gameOverScreen, #levelUpScreen {
+    padding: calc(env(safe-area-inset-top, 0px) + 48px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+    justify-content: safe center;
+  }
+  #startScreen > *, #gameOverScreen > *, #levelUpScreen > * { flex-shrink: 0; }
+  .help-inner { touch-action: pan-y; min-height: 0; }
+  .title-cn, .go-title { max-width: 100%; text-align: center; letter-spacing: .04em; }
+  .title-cn { white-space: nowrap; font-size: clamp(2rem, 7vw, 4.5rem); }
+  html[lang="en"] .title-cn { font-size: clamp(2rem, 7vw, 4rem); letter-spacing: -.025em; }
+  html[lang="en"] .title-en { letter-spacing: .2em; }
+  .hold-guide { padding: 12px 14px; }
+  .hold-guide-grid { width: 100%; align-items: stretch; }
+  .hg-item { width: 100%; justify-content: center; gap: 8px; }
+  .hg-txt { flex: 0 1 245px; gap: 7px; }
+  .hg-txt b { flex: 0 0 auto; min-width: 58px; }
+  .hg-txt span { white-space: nowrap; letter-spacing: 0; }
+  .start-btn, .retry-btn { max-width: 100%; padding-inline: 36px; letter-spacing: .07em; white-space: nowrap; }
+  .instructions { max-width: 94%; margin-top: 16px; letter-spacing: 0; text-wrap: balance; }
+  .go-subtitle { max-width: 95%; text-align: center; text-wrap: balance; margin-bottom: 24px; }
+  .stats-grid { width: min(100%, 470px); grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 22px; }
+  .stat-item { padding: 10px 4px; min-width: 0; }
+  .stat-label { font-size: clamp(.58rem, 2.1vw, .7rem); letter-spacing: .02em; white-space: nowrap; }
+  .stat-value { font-size: clamp(.95rem, 4vw, 1.5rem); overflow-wrap: anywhere; }
+  .share-btn-group { width: min(100%, 430px); gap: 8px; }
+  .share-btn { white-space: nowrap; letter-spacing: 0; padding-inline: 15px; }
+  .share-hint, .share-modal-hint, .share-modal-title { max-width: min(95%, 440px); text-align: center; letter-spacing: 0; text-wrap: balance; }
+  .share-modal-title { white-space: normal; }
+  .copy-toast { max-width: calc(100vw - 24px); text-align: center; white-space: nowrap; padding-inline: 14px; }
+  .help-rock-row { gap: 9px; }
+  .help-rock-row .r-name { min-width: 4.5em; flex-shrink: 0; white-space: nowrap; }
+  .help-rock-row .r-desc { min-width: 0; overflow-wrap: break-word; }
+  .notice { width: max-content; max-width: min(92vw, 500px); padding: 9px 16px; }
+  .notice-main { font: 800 clamp(.95rem, 4vw, 1.65rem)/1.22 system-ui, sans-serif; letter-spacing: 0; overflow-wrap: break-word; text-wrap: balance; }
+  .notice-sub { letter-spacing: .03em; }
+  .lu-cards { gap: 8px; max-width: 720px; }
+  .lu-card { padding: 18px 6px; }
+  .lu-card-name { font-size: clamp(.74rem, 3vw, 1.05rem); letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
+  .lu-card-desc { font-size: clamp(.67rem, 2.7vw, .9rem); letter-spacing: 0; line-height: 1.35; word-break: normal; overflow-wrap: break-word; text-wrap: balance; }
+  @media (max-width: 600px) and (orientation: portrait) {
+    .lu-cards { flex-direction: column; max-width: 370px; }
+    .lu-card {
+      flex: 0 0 auto; display: grid; grid-template-columns: 38px minmax(0,1fr);
+      grid-template-areas: 'icon name' 'icon desc'; gap: 3px 9px;
+      text-align: left; align-items: center; padding: 11px 10px;
+    }
+    .lu-card-icon { grid-area: icon; margin: 0; text-align: center; }
+    .lu-card-name { grid-area: name; margin: 0; font-size: .9rem; text-wrap: nowrap; }
+    .lu-card-desc { grid-area: desc; font-size: .76rem; text-wrap: pretty; }
+  }
+  @media (max-width: 360px) {
+    .language-switch button { padding-inline: 8px; }
+    .hold-guide { padding-inline: 9px; }
+    .hg-item { gap: 5px; }
+    .hg-txt { gap: 5px; }
+    .hg-txt b { min-width: 52px; }
+    .hg-txt span { font-size: .65rem; }
+    .help-inner { padding-inline: 14px; }
+    .help-rock-row .r-name { font-size: .88rem; }
+    .help-rock-row .r-desc { font-size: .81rem; }
+  }
+  @media (max-height: 700px) {
+    .mountain-icon { width: 48px; margin-bottom: 4px; }
+    .title-group { margin-bottom: 8px; }
+    .title-en { margin-top: 4px; }
+    .hold-guide { margin-block: 4px 12px; padding-block: 8px; }
+    .hold-guide-title { margin-bottom: 4px; }
+    .hold-guide-grid { gap: 3px; }
+    .hg-rock { width: 24px; height: 24px; }
+    .start-btn, .retry-btn { padding-block: 12px; }
+    #startShareBtn { margin-top: -10px; }
+    .go-subtitle { margin-bottom: 12px; }
+    .go-title { margin-bottom: 5px; }
+    .stats-grid { margin-bottom: 15px; }
+    .share-btn-group { margin-top: 10px; }
+  }
+  @media (max-height: 450px) {
+    #startScreen, #gameOverScreen, #levelUpScreen { justify-content: flex-start; }
+    .mountain-icon { display: none; }
+    .hold-guide-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 6px; }
+    .hold-guide { width: min(94vw, 630px); }
+    .help-box { max-height: 92vh; }
+    #shareImgOut { max-height: 62vh; object-fit: contain; }
+  }
+
 </style>
+<script>
+// Language selection: an explicit link, then the saved choice, then device preference.
+const languageStorageKey = 'summit-rush.language';
+const translations = {
+  "title": [
+    "峰顶之路",
+    "Summit Rush"
+  ],
+  "subtitle": [
+    "SUMMIT RUSH",
+    "ONE-TAP CLIMBING"
+  ],
+  "holdGuide": [
+    "认识岩点",
+    "Hold guide"
+  ],
+  "normal": [
+    "普通",
+    "Normal"
+  ],
+  "gold": [
+    "金色岩点",
+    "Gold"
+  ],
+  "rest": [
+    "休息点",
+    "Rest"
+  ],
+  "small": [
+    "小岩点",
+    "Small"
+  ],
+  "danger": [
+    "危险点",
+    "Risky"
+  ],
+  "energy": [
+    "能量",
+    "Energy"
+  ],
+  "restMark": [
+    "休",
+    "R"
+  ],
+  "guideNormal": [
+    "常规落脚点",
+    "Standard cost"
+  ],
+  "guideGold": [
+    "常规落脚点",
+    "Standard cost"
+  ],
+  "guideRest": [
+    "恢复体力",
+    "Restore stamina"
+  ],
+  "guideSmall": [
+    "抓取消耗 +50%",
+    "+50% grab cost"
+  ],
+  "guideDanger": [
+    "可能碎裂，消耗翻倍",
+    "2× cost; may break"
+  ],
+  "guideEnergy": [
+    "短时免体力消耗",
+    "Temporary immunity"
+  ],
+  "start": [
+    "开始攀登",
+    "Start climbing"
+  ],
+  "instructions": [
+    "点击岩点移动 · 绿色休息点恢复体力 · 小心红色危险点",
+    "Tap holds to climb · Rest on green · Avoid red"
+  ],
+  "invite": [
+    "邀请朋友来挑战",
+    "Invite friends"
+  ],
+  "endTitle": [
+    "攀登结束",
+    "Climb complete"
+  ],
+  "endSubtitle": [
+    "你已回到地面",
+    "Back at the base"
+  ],
+  "height": [
+    "高度",
+    "Height"
+  ],
+  "score": [
+    "得分",
+    "Score"
+  ],
+  "bestCombo": [
+    "最大连击",
+    "Best combo"
+  ],
+  "time": [
+    "时间",
+    "Time"
+  ],
+  "level": [
+    "等级",
+    "Level"
+  ],
+  "grabs": [
+    "抓取次数",
+    "Grabs"
+  ],
+  "retry": [
+    "再次攀登",
+    "Climb again"
+  ],
+  "copyScore": [
+    "复制战绩",
+    "Copy result"
+  ],
+  "imageScore": [
+    "生成战绩图",
+    "Share image"
+  ],
+  "shareHint": [
+    "复制战绩或保存图片，分享给朋友",
+    "Copy your result or save an image to share."
+  ],
+  "imageTitle": [
+    "保存或转发战绩图",
+    "Save or share your result"
+  ],
+  "imageHint": [
+    "长按或右键图片保存到设备",
+    "Press and hold or right-click the image to save it."
+  ],
+  "close": [
+    "关闭",
+    "Close"
+  ],
+  "copied": [
+    "已复制 ✓",
+    "Copied ✓"
+  ],
+  "hudHeight": [
+    "高度",
+    "Altitude"
+  ],
+  "hudScore": [
+    "得分",
+    "Score"
+  ],
+  "oxygen": [
+    "氧气 O₂",
+    "Oxygen O₂"
+  ],
+  "helpTitle": [
+    "快速上手",
+    "How to play"
+  ],
+  "helpGoal": [
+    "目标",
+    "Goal"
+  ],
+  "helpControls": [
+    "操作",
+    "Controls"
+  ],
+  "helpStamina": [
+    "体力",
+    "Stamina"
+  ],
+  "helpHolds": [
+    "六种岩点",
+    "Six hold types"
+  ],
+  "helpNormal": [
+    "常规抓取消耗",
+    "Standard grab cost"
+  ],
+  "helpGold": [
+    "常规抓取消耗",
+    "Standard grab cost"
+  ],
+  "helpRest": [
+    "停留时恢复体力",
+    "Rest here to regain stamina"
+  ],
+  "helpSmall": [
+    "抓取消耗增加 50%",
+    "50% more stamina per grab"
+  ],
+  "helpRisky": [
+    "抓取消耗翻倍，可能碎裂",
+    "Double grab cost; may crumble"
+  ],
+  "helpEnergy": [
+    "短时间免体力消耗",
+    "Brief stamina immunity"
+  ],
+  "helpTips": [
+    "攀登技巧",
+    "Climbing tips"
+  ],
+  "helpUpgrades": [
+    "天赋升级",
+    "Upgrades"
+  ],
+  "gotIt": [
+    "我知道了",
+    "Got it"
+  ],
+  "xp": [
+    "经验",
+    "XP"
+  ],
+  "levelUp": [
+    "等级提升",
+    "Level up"
+  ],
+  "levelInitial": [
+    "等级 2",
+    "Level 2"
+  ],
+  "record": [
+    "新高度纪录",
+    "New height record"
+  ],
+  "streakLabel": [
+    "连续攀登",
+    "Streak"
+  ],
+  "goalBody": [
+    "抓住岩点，一路向上。<b>高度越高，分数越高。</b>",
+    "Climb from hold to hold. <b>Climb higher to score more.</b>"
+  ],
+  "controlTap": [
+    "<b>点击或轻触</b>连线指示的岩点。",
+    "<b>Click or tap</b> a connected hold to grab it."
+  ],
+  "controlReach": [
+    "只能抓住<b>可见且够得着</b>的岩点。",
+    "Grab only <b>visible holds within reach</b>."
+  ],
+  "controlDrain": [
+    "抓取和悬挂都会消耗体力。",
+    "Grabbing and hanging both use stamina."
+  ],
+  "staminaBody": [
+    "头顶的体力弧线归零时结束攀登。<b>越往上消耗越快。</b>",
+    "The arc above you shows stamina. Your climb ends when it runs out. <b>Stamina drains faster as you climb.</b>"
+  ],
+  "tipRest": [
+    "沿<b>绿色休息点</b>规划路线。",
+    "Plan your route around <b>green rest holds</b>."
+  ],
+  "tipGold": [
+    "<b>普通与金色岩点</b>的抓取消耗相同。",
+    "<b>Normal and gold holds</b> have the same grab cost."
+  ],
+  "tipRisk": [
+    "尽量绕开<b>红色危险点</b>。",
+    "Avoid <b>red risky holds</b> when possible."
+  ],
+  "upgradeBody": [
+    "获得足够经验时，<b>从三项天赋中选一项</b>来强化攀登能力。",
+    "When you gain enough XP, <b>pick one of three upgrades</b> to improve your next moves."
+  ],
+  "pageTitle": [
+    "峰顶之路｜你能爬多高？",
+    "Summit Rush | How high can you climb?"
+  ],
+  "description": [
+    "单手攀岩挑战，完成 21 个高度里程碑。",
+    "A one-tap climbing game. Reach 21 altitude milestones. How high can you climb?"
+  ],
+  "shareAlt": [
+    "峰顶之路战绩",
+    "Summit Rush result"
+  ],
+  "helpAria": [
+    "帮助",
+    "Help"
+  ],
+  "languageAria": [
+    "语言",
+    "Language"
+  ],
+  "levelLong": [
+    "等级 {level}",
+    "Level {level}"
+  ],
+  "levelShort": [
+    "Lv.{level}",
+    "Lv. {level}"
+  ],
+  "combo": [
+    "{combo}× 连击",
+    "{combo}× combo"
+  ],
+  "grabStreak": [
+    "连续抓取 {count} 次",
+    "{count} grabs"
+  ],
+  "keepClimbing": [
+    "继续攀登 · 保持节奏",
+    "Keep climbing"
+  ],
+  "rescue": [
+    "安全扣 · 救援成功",
+    "Safety catch used"
+  ],
+  "altitudeMilestone": [
+    "到达 {name}",
+    "Reached {name}"
+  ],
+  "milestoneList": [
+    "本局里程碑",
+    "Milestones reached"
+  ],
+  "end.stamina.title": [
+    "体力耗尽",
+    "Out of stamina"
+  ],
+  "end.stamina.desc": [
+    "体力耗尽，已回到营地。",
+    "You returned to the base."
+  ],
+  "end.fall.title": [
+    "未抓住岩点",
+    "Missed a hold"
+  ],
+  "end.fall.desc": [
+    "这次没有抓住岩点。",
+    "You missed the hold."
+  ],
+  "end.hazard.title": [
+    "遇到障碍",
+    "Hit an obstacle"
+  ],
+  "end.hazard.desc": [
+    "障碍消耗了剩余体力。",
+    "An obstacle drained your remaining stamina."
+  ],
+  "end.danger.title": [
+    "岩点崩塌",
+    "Hold crumbled"
+  ],
+  "end.danger.desc": [
+    "危险岩点碎裂，攀登结束。",
+    "A risky hold gave way."
+  ],
+  "end.other.title": [
+    "攀登结束",
+    "Climb complete"
+  ],
+  "end.other.desc": [
+    "已回到营地。",
+    "You returned to the base."
+  ],
+  "inviteText": [
+    "来玩《峰顶之路》！单手攀岩，挑战 21 个高度里程碑。\n",
+    "Try Summit Rush! Tap to climb and reach 21 altitude milestones.\n"
+  ],
+  "inviteCopied": [
+    "邀请已复制 ✓",
+    "Invite copied ✓"
+  ],
+  "manualCopy": [
+    "请手动复制",
+    "Copy manually"
+  ],
+  "shareResult": [
+    "我在《峰顶之路》爬到了 {height} 米！\n\n得分 {score} · 等级 {level} · 连击 {combo}×\n\n你能爬多高？\n",
+    "I climbed {height} m in Summit Rush!\n\nScore {score} · Level {level} · Best combo {combo}×\n\nHow high can you climb?\n"
+  ],
+  "meters": [
+    "米",
+    "METERS"
+  ],
+  "rank8000": [
+    "高峰攀登者",
+    "High-altitude climber"
+  ],
+  "rank5000": [
+    "雪线之上",
+    "Above the snowline"
+  ],
+  "rank3000": [
+    "高海拔挑战",
+    "High mountain climb"
+  ],
+  "rank1000": [
+    "攀登好手",
+    "Skilled climber"
+  ],
+  "rank300": [
+    "初露锋芒",
+    "Finding your rhythm"
+  ],
+  "rankStart": [
+    "勇敢起步",
+    "First steps"
+  ],
+  "challengeHigh": [
+    "挑战我的纪录吧！",
+    "Can you beat my record?"
+  ],
+  "challengeMid": [
+    "来比比谁爬得更高",
+    "How high can you climb?"
+  ],
+  "challengeStart": [
+    "一起来攀登吧！",
+    "Give it a climb!"
+  ],
+  "qrFallback": [
+    "二维码不可用",
+    "QR unavailable"
+  ],
+  "scanQr": [
+    "扫码开始攀登",
+    "Scan to play"
+  ],
+  "upgrade.reach.name": [
+    "臂展强化",
+    "Long reach"
+  ],
+  "upgrade.reach.desc": [
+    "跳跃距离 +20%",
+    "+20% reach"
+  ],
+  "upgrade.maxstam.name": [
+    "体力上限",
+    "Stamina boost"
+  ],
+  "upgrade.maxstam.desc": [
+    "最大体力 +25",
+    "+25 max stamina"
+  ],
+  "upgrade.drain.name": [
+    "耐力训练",
+    "Endurance"
+  ],
+  "upgrade.drain.desc": [
+    "悬挂基础消耗 -15%",
+    "−15% base drain"
+  ],
+  "upgrade.reach2.name": [
+    "攀岩钩爪",
+    "Grip hook"
+  ],
+  "upgrade.reach2.desc": [
+    "跳跃距离 +15%",
+    "+15% reach"
+  ],
+  "upgrade.maxstam2.name": [
+    "心肺强化",
+    "Deep breath"
+  ],
+  "upgrade.maxstam2.desc": [
+    "最大体力 +15",
+    "+15 max stamina"
+  ],
+  "upgrade.drain2.name": [
+    "呼吸法",
+    "Steady breath"
+  ],
+  "upgrade.drain2.desc": [
+    "悬挂基础消耗 -10%",
+    "−10% base drain"
+  ],
+  "upgrade.refill.name": [
+    "能量补给",
+    "Energy refill"
+  ],
+  "upgrade.refill.desc": [
+    "立即恢复满体力",
+    "Refill stamina"
+  ],
+  "upgrade.regen.name": [
+    "自然恢复",
+    "Recovery"
+  ],
+  "upgrade.regen.desc": [
+    "每秒恢复 +1 体力",
+    "+1 stamina per sec"
+  ],
+  "upgrade.rest_eff.name": [
+    "休憩大师",
+    "Better rest"
+  ],
+  "upgrade.rest_eff.desc": [
+    "休息点恢复速度 +40%",
+    "+40% rest rate"
+  ],
+  "upgrade.shield.name": [
+    "安全扣",
+    "Safety catch"
+  ],
+  "upgrade.shield.desc": [
+    "自动救援一次",
+    "Prevent one fall"
+  ],
+  "upgrade.potion2.name": [
+    "能量延长",
+    "Energy boost"
+  ],
+  "upgrade.potion2.desc": [
+    "能量持续时间 +50%",
+    "+50% energy time"
+  ],
+  "upgrade.xpgain.name": [
+    "登山日记",
+    "Field notes"
+  ],
+  "upgrade.xpgain.desc": [
+    "获得经验 +25%",
+    "+25% XP"
+  ],
+  "upgrade.score.name": [
+    "得分加成",
+    "Score boost"
+  ],
+  "upgrade.score.desc": [
+    "得分 +30%",
+    "+30% score"
+  ],
+  "upgrade.gambler.name": [
+    "稳固抓点",
+    "Secure holds"
+  ],
+  "upgrade.gambler.desc": [
+    "红点不会碎裂，悬挂基础消耗 +10%",
+    "Stable red holds; +10% drain"
+  ],
+  "mountain.150": [
+    "紫金山山麓",
+    "Purple Mountain Foothills"
+  ],
+  "mountain.300": [
+    "景山",
+    "Jingshan"
+  ],
+  "mountain.500": [
+    "武夷山",
+    "Wuyi Mountains"
+  ],
+  "mountain.800": [
+    "钟山",
+    "Zhongshan"
+  ],
+  "mountain.1100": [
+    "紫金山天文台",
+    "Purple Mountain Observatory"
+  ],
+  "mountain.1545": [
+    "泰山",
+    "Mount Tai"
+  ],
+  "mountain.1864": [
+    "华山南峰",
+    "Mount Hua"
+  ],
+  "mountain.2017": [
+    "黄山莲花峰",
+    "Lotus Peak"
+  ],
+  "mountain.2154": [
+    "黄岗山",
+    "Huanggang Mountain"
+  ],
+  "mountain.2667": [
+    "庐山大汉阳峰",
+    "Mount Lu"
+  ],
+  "mountain.3079": [
+    "峨眉山",
+    "Mount Emei"
+  ],
+  "mountain.3767": [
+    "玉山",
+    "Yushan"
+  ],
+  "mountain.4300": [
+    "高原营地",
+    "Highland Camp"
+  ],
+  "mountain.5000": [
+    "珠峰营地",
+    "Everest Camp"
+  ],
+  "mountain.5596": [
+    "玉龙雪山",
+    "Jade Dragon Snow Mountain"
+  ],
+  "mountain.6178": [
+    "玉珠峰",
+    "Yuzhu Peak"
+  ],
+  "mountain.6740": [
+    "梅里雪山",
+    "Meili Snow Mountains"
+  ],
+  "mountain.7556": [
+    "贡嘎山",
+    "Minya Konka"
+  ],
+  "mountain.8012": [
+    "希夏邦马峰",
+    "Shishapangma"
+  ],
+  "mountain.8611": [
+    "乔戈里峰",
+    "K2"
+  ],
+  "mountain.8848": [
+    "珠穆朗玛峰",
+    "Mount Everest"
+  ]
+};
+function normalizeLanguage(value) {
+  if (/^zh(?:-|$)/i.test(value || '')) return 'zh';
+  if (/^en(?:-|$)/i.test(value || '')) return 'en';
+  return null;
+}
+function initialLanguage() {
+  const url = new URL(location.href);
+  const explicit = normalizeLanguage(url.searchParams.get('lang'));
+  if (explicit) return explicit;
+  try {
+    const saved = normalizeLanguage(localStorage.getItem(languageStorageKey));
+    if (saved) return saved;
+  } catch { /* Some private browsing and file contexts block storage. */ }
+  return /^zh(?:-|$)/i.test(navigator.language || navigator.languages?.[0] || '') ? 'zh' : 'en';
+}
+let gameLanguage = initialLanguage();
+function tr(key, params = {}) {
+  const text = translations[key]?.[gameLanguage === 'zh' ? 0 : 1];
+  if (text === undefined) throw new Error('Missing translation: ' + key);
+  return text.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''));
+}
+function setGameLanguage(value) {
+  gameLanguage = normalizeLanguage(value) || 'en';
+  try { localStorage.setItem(languageStorageKey, gameLanguage); } catch { /* optional storage */ }
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', gameLanguage);
+    history.replaceState(null, '', url);
+  } catch { /* optional URL update */ }
+}
+document.documentElement.lang = gameLanguage === 'zh' ? 'zh-CN' : 'en';
+function localizeStatic() {
+  document.documentElement.lang = gameLanguage === 'zh' ? 'zh-CN' : 'en';
+  document.title = tr('pageTitle');
+  for (const selector of ['meta[name="description"]','meta[property="og:description"]','meta[itemprop="description"]']) {
+    document.querySelector(selector).content = tr('description');
+  }
+  for (const selector of ['meta[property="og:title"]','meta[itemprop="name"]']) {
+    document.querySelector(selector).content = tr('pageTitle');
+  }
+  document.querySelector('meta[property="og:url"]').content = 'https://mynameisspiderman266-stack.github.io/summit-rush-play/?lang=' + gameLanguage;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = tr(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = tr(el.dataset.i18nHtml);
+  for (const el of document.querySelectorAll('[data-i18n-alt]')) el.setAttribute('alt', tr(el.dataset.i18nAlt));
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', tr(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-language]')) el.setAttribute('aria-pressed', String(el.dataset.language === gameLanguage));
+}
+
+</script>
 </head>
 <body>
+<div class="language-switch" role="group" aria-label="语言" data-i18n-aria="languageAria">
+  <button type="button" data-language="zh" lang="zh-CN" aria-pressed="false">中文</button>
+  <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
+</div>
 
 <!-- Start Screen -->
 <div class="overlay" id="startScreen">
@@ -786,20 +1563,20 @@
     <path d="M40 70 L60 30 L80 70" stroke="rgba(255,215,0,0.3)" stroke-width="1" fill="none"/>
   </svg>
   <div class="title-group">
-    <div class="title-cn">峰顶之路</div>
-    <div class="title-en">Summit Rush</div>
+    <div class="title-cn" data-i18n="title">峰顶之路</div>
+    <div class="title-en" data-i18n="subtitle">SUMMIT RUSH</div>
   </div>
 
   <!-- 岩点介绍（新手指引） -->
   <div class="hold-guide">
-    <div class="hold-guide-title">🪨 认识岩点</div>
+    <div class="hold-guide-title" data-i18n="holdGuide">认识岩点</div>
     <div class="hold-guide-grid">
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
           <polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
           <polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="#a0856b"/>
         </svg>
-        <div class="hg-txt"><b>普通</b><span>常规落脚点</span></div>
+        <div class="hg-txt"><b data-i18n="normal">普通</b><span data-i18n="guideNormal">常规落脚点</span></div>
       </div>
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
@@ -807,23 +1584,23 @@
           <polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
           <polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="#d4a853"/>
         </svg>
-        <div class="hg-txt"><b>好岩</b><span>体力消耗减半</span></div>
+        <div class="hg-txt"><b data-i18n="gold">金色岩点</b><span data-i18n="guideGold">常规落脚点</span></div>
       </div>
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
           <circle cx="0" cy="0" r="18" fill="#39ff14" opacity="0.3"/>
           <polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/>
           <polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="#39ff14"/>
-          <text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif">休</text>
+          <text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif" data-i18n="restMark">休</text>
         </svg>
-        <div class="hg-txt"><b>休息点</b><span>快速回满体力</span></div>
+        <div class="hg-txt"><b data-i18n="rest">休息点</b><span data-i18n="guideRest">恢复体力</span></div>
       </div>
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
           <polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/>
           <polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="#ff8a65"/>
         </svg>
-        <div class="hg-txt"><b>小岩</b><span>体力消耗翻倍</span></div>
+        <div class="hg-txt"><b data-i18n="small">小岩点</b><span data-i18n="guideSmall">抓取消耗 +50%</span></div>
       </div>
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
@@ -832,7 +1609,7 @@
           <polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="#ff1744"/>
           <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">!</text>
         </svg>
-        <div class="hg-txt"><b>危险</b><span>可能崩碎坠落</span></div>
+        <div class="hg-txt"><b data-i18n="danger">危险点</b><span data-i18n="guideDanger">可能碎裂，消耗翻倍</span></div>
       </div>
       <div class="hg-item">
         <svg class="hg-rock" viewBox="-20 -20 40 40">
@@ -842,166 +1619,162 @@
           <ellipse cx="-2.5" cy="-6" rx="1.5" ry="3" fill="rgba(255,255,255,0.45)"/>
           <text x="0" y="1.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">⚡</text>
         </svg>
-        <div class="hg-txt"><b>能量</b><span>短时间无消耗</span></div>
+        <div class="hg-txt"><b data-i18n="energy">能量</b><span data-i18n="guideEnergy">短时免体力消耗</span></div>
       </div>
     </div>
   </div>
 
-  <button class="start-btn" id="startBtn">开始攀登</button>
-  <div class="instructions">
-    点击岩点移动 · 绿色休息点恢复体力 · 小心红色危险点
-  </div>
+  <button class="start-btn" id="startBtn" data-i18n="start">开始攀登</button>
+  <div class="instructions" data-i18n="instructions">点击岩点移动 · 绿色休息点恢复体力 · 小心红色危险点</div>
   <div style="margin-top:22px;display:flex;gap:10px;">
-    <button class="share-btn share-btn-secondary" id="startShareBtn" style="font-size:clamp(0.7rem,1.6vw,0.8rem);padding:8px 16px;">🔗 邀请朋友来挑战</button>
+    <button class="share-btn share-btn-secondary" id="startShareBtn" style="font-size:clamp(0.7rem,1.6vw,0.8rem);padding:8px 16px;" data-i18n="invite">邀请朋友来挑战</button>
   </div>
 </div>
 
 <!-- Game Over Screen -->
 <div class="overlay hidden" id="gameOverScreen">
-  <div class="go-title" id="goTitle">攀登结束</div>
-  <div class="go-subtitle">你平安回到地面 · 本次攀登数据</div>
+  <div class="go-title" id="goTitle" data-i18n="endTitle">攀登结束</div>
+  <div class="go-subtitle" data-i18n="endSubtitle">你已回到地面</div>
   <div class="stats-grid">
     <div class="stat-item">
-      <div class="stat-label">高度</div>
+      <div class="stat-label" data-i18n="height">高度</div>
       <div class="stat-value" id="finalHeight">0m</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">得分</div>
+      <div class="stat-label" data-i18n="score">得分</div>
       <div class="stat-value" id="finalScore">0</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">最大连击</div>
+      <div class="stat-label" data-i18n="bestCombo">最大连击</div>
       <div class="stat-value" id="finalCombo">0x</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">时间</div>
+      <div class="stat-label" data-i18n="time">时间</div>
       <div class="stat-value" id="finalTime">0s</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">等级</div>
+      <div class="stat-label" data-i18n="level">等级</div>
       <div class="stat-value" id="finalLevel">Lv.1</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">攀登次数</div>
+      <div class="stat-label" data-i18n="grabs">抓取次数</div>
       <div class="stat-value" id="finalGrabs">0</div>
     </div>
   </div>
-  <button class="retry-btn" id="retryBtn">再次攀登</button>
+  <button class="retry-btn" id="retryBtn" data-i18n="retry">再次攀登</button>
   <div class="share-btn-group">
-    <button class="share-btn share-btn-primary" id="shareTextBtn">📋 复制战绩文案</button>
-    <button class="share-btn share-btn-secondary" id="shareImgBtn">🎨 生成战绩图</button>
+    <button class="share-btn share-btn-primary" id="shareTextBtn" data-i18n="copyScore">复制战绩</button>
+    <button class="share-btn share-btn-secondary" id="shareImgBtn" data-i18n="imageScore">生成战绩图</button>
   </div>
-  <div class="share-hint" id="shareHint">
-    把战绩发给朋友：点上方按钮 → 粘贴/保存 → 微信分享
-  </div>
+  <div class="share-hint" id="shareHint" data-i18n="shareHint">复制战绩或保存图片，分享给朋友</div>
   <div id="finalMountains" style="margin-top:14px;font-size:clamp(0.6rem,1.6vw,0.78rem);color:rgba(255,255,255,0.55);letter-spacing:0.05em;line-height:1.7;max-width:min(420px,86vw);"></div>
 </div>
 
 <!-- 战绩图片预览弹窗 -->
 <div class="share-modal hidden" id="shareModal">
   <div class="share-modal-inner">
-    <div class="share-modal-title">长按图片保存或转发 👇</div>
+    <div class="share-modal-title" data-i18n="imageTitle">保存或转发战绩图</div>
     <canvas id="shareCanvas" width="600" height="960" style="display:none"></canvas>
-    <img id="shareImgOut" alt="峰顶之路战绩" />
-    <div class="share-modal-hint">保存后可发朋友圈 / 分享给朋友 / 微信群</div>
-    <button class="share-modal-close" id="shareModalClose">关闭</button>
+    <img id="shareImgOut" alt="峰顶之路战绩" data-i18n-alt="shareAlt" />
+    <div class="share-modal-hint" data-i18n="imageHint">长按或右键图片保存到设备</div>
+    <button class="share-modal-close" id="shareModalClose" data-i18n="close">关闭</button>
   </div>
 </div>
 
 <!-- Toast 提示 -->
-<div class="copy-toast" id="copyToast">已复制，到微信粘贴即可 ✓</div>
+<div class="copy-toast" id="copyToast" data-i18n="copied">已复制 ✓</div>
 
 <!-- HUD -->
 <div id="hud">
   <div class="hud-left">
-    <div class="hud-label">高度 Altitude</div>
+    <div class="hud-label" data-i18n="hudHeight">高度</div>
     <div class="hud-value" id="hudHeight">0 m</div>
     <!-- 体力条已改为跟随角色的弧形半环，不再显示在左上角 -->
     <div class="stamina-bar-bg" style="display:none"><div class="stamina-bar-fill" id="staminaFill"></div></div>
   </div>
   <div class="hud-right" style="text-align:right">
-    <div class="hud-label">得分 Score</div>
+    <div class="hud-label" data-i18n="hudScore">得分</div>
     <div class="hud-value" id="hudScore">0</div>
     <div class="combo-display" id="hudCombo"></div>
-    <div class="hud-label" style="margin-top:8px">氧气 O₂</div>
+    <div class="hud-label" style="margin-top:8px" data-i18n="oxygen">氧气 O₂</div>
     <div class="hud-value" id="hudOxygen" style="font-size:clamp(0.7rem,1.8vw,0.9rem);color:#80cbc4">100%</div>
   </div>
 </div>
 
 <!-- 帮助按钮（首页 + 游戏内） -->
-<button class="help-fab" id="helpFab" aria-label="帮助">?</button>
+<button class="help-fab" id="helpFab" aria-label="帮助" data-i18n-aria="helpAria">?</button>
 
 <!-- 帮助浮层 -->
 <div class="help-modal hidden" id="helpModal">
   <div class="help-box">
   <div class="help-inner">
-    <div class="help-title">🧗 快速上手</div>
+    <div class="help-title" data-i18n="helpTitle">快速上手</div>
 
     <div class="help-section">
-      <div class="help-section-title">🎯 目标</div>
-      <p>抓住岩点，一路向上，冲刺峰顶。<b>高度越高分数越高。</b></p>
+      <div class="help-section-title" data-i18n="helpGoal">目标</div>
+      <p data-i18n-html="goalBody">抓住岩点，一路向上。<b>高度越高，分数越高。</b></p>
     </div>
 
     <div class="help-section">
-      <div class="help-section-title">🎮 操作</div>
+      <div class="help-section-title" data-i18n="helpControls">操作</div>
       <ul>
-        <li><b>点击</b>屏幕上的岩点 → 角色瞬移抓住</li>
-        <li>只能抓<b>可视范围内</b>的岩点</li>
-        <li>抓岩瞬间消耗体力，挂着时体力持续流失</li>
+        <li data-i18n-html="controlTap"><b>点击或轻触</b>连线指示的岩点。</li>
+        <li data-i18n-html="controlReach">只能抓住<b>可见且够得着</b>的岩点。</li>
+        <li data-i18n="controlDrain">抓取和悬挂都会消耗体力。</li>
       </ul>
     </div>
 
     <div class="help-section">
-      <div class="help-section-title">⏳ 体力</div>
-      <p>左下角体力条归零即坠落。<b>越往后消耗越快</b>，抓紧节奏别发呆。</p>
+      <div class="help-section-title" data-i18n="helpStamina">体力</div>
+      <p data-i18n-html="staminaBody">头顶的体力弧线归零时结束攀登。<b>越往上消耗越快。</b></p>
     </div>
 
     <div class="help-section">
-      <div class="help-section-title">🪨 六种岩点</div>
+      <div class="help-section-title" data-i18n="helpHolds">六种岩点</div>
       <div class="help-rock-list">
         <div class="help-rock-row">
           <svg viewBox="-20 -20 40 40"><polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="14,2 10,10 2,13 -8,11 -13,4 -12,-5 -6,-12 4,-13 12,-8" fill="#a0856b"/></svg>
-          <span class="r-name">普通</span><span class="r-desc">常规消耗</span>
+          <span class="r-name" data-i18n="normal">普通</span><span class="r-desc" data-i18n="helpNormal">常规抓取消耗</span>
         </div>
         <div class="help-rock-row">
           <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="17" fill="#d4a853" opacity="0.25"/><polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="16,3 11,12 2,16 -9,13 -15,4 -13,-6 -6,-14 5,-15 14,-9" fill="#d4a853"/></svg>
-          <span class="r-name">好岩</span><span class="r-desc">消耗减半，优先踩</span>
+          <span class="r-name" data-i18n="gold">金色岩点</span><span class="r-desc" data-i18n="helpGold">常规抓取消耗</span>
         </div>
         <div class="help-rock-row">
-          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="18" fill="#39ff14" opacity="0.3"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="#39ff14"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif">休</text></svg>
-          <span class="r-name">休息点</span><span class="r-desc">快速回满体力，救命神器</span>
+          <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="18" fill="#39ff14" opacity="0.3"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="rgba(0,0,0,0.35)" transform="translate(2,3)"/><polygon points="17,3 12,13 2,17 -10,14 -16,4 -14,-7 -6,-15 6,-16 15,-10" fill="#39ff14"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0806" font-family="sans-serif" data-i18n="restMark">休</text></svg>
+          <span class="r-name" data-i18n="rest">休息点</span><span class="r-desc" data-i18n="helpRest">停留时恢复体力</span>
         </div>
         <div class="help-rock-row">
           <svg viewBox="-20 -20 40 40"><polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/><polygon points="9,1 7,7 1,9 -5,7 -9,2 -8,-3 -4,-8 3,-9 8,-5" fill="#ff8a65"/></svg>
-          <span class="r-name">小岩</span><span class="r-desc">消耗翻倍，紧急过渡</span>
+          <span class="r-name" data-i18n="small">小岩点</span><span class="r-desc" data-i18n="helpSmall">抓取消耗增加 50%</span>
         </div>
         <div class="help-rock-row">
           <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="15" fill="#ff1744" opacity="0.3"/><polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="rgba(0,0,0,0.35)" transform="translate(1.5,2)"/><polygon points="11,2 8,8 2,11 -6,9 -10,3 -9,-4 -4,-10 4,-10 10,-6" fill="#ff1744"/><text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">!</text></svg>
-          <span class="r-name">危险</span><span class="r-desc">可能崩碎坠落，能绕就绕</span>
+          <span class="r-name" data-i18n="danger">危险点</span><span class="r-desc" data-i18n="helpRisky">抓取消耗翻倍，可能碎裂</span>
         </div>
         <div class="help-rock-row">
           <svg viewBox="-20 -20 40 40"><circle cx="0" cy="0" r="17" fill="#00e5ff" opacity="0.25"/><rect x="-5" y="-10" width="10" height="16" rx="3" fill="#00e5ff"/><rect x="-3" y="-14" width="6" height="5" rx="1.5" fill="#80deea"/><ellipse cx="-2.5" cy="-6" rx="1.5" ry="3" fill="rgba(255,255,255,0.45)"/><text x="0" y="1.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">⚡</text></svg>
-          <span class="r-name">能量</span><span class="r-desc">短时间无消耗，放肆冲</span>
+          <span class="r-name" data-i18n="energy">能量</span><span class="r-desc" data-i18n="helpEnergy">短时间免体力消耗</span>
         </div>
       </div>
     </div>
 
     <div class="help-section">
-      <div class="help-section-title">💡 三条铁律</div>
+      <div class="help-section-title" data-i18n="helpTips">攀登技巧</div>
       <ul>
-        <li>沿 <b>绿色休息点</b> 规划路线，每十几米续一次命</li>
-        <li>看到 <b>金色好岩</b> 绕路也值，省一半体力多爬一截</li>
-        <li><b>红色危险点</b> 没退路时才踩，常规一律跳过</li>
+        <li data-i18n-html="tipRest">沿<b>绿色休息点</b>规划路线。</li>
+        <li data-i18n-html="tipGold"><b>普通与金色岩点</b>的抓取消耗相同。</li>
+        <li data-i18n-html="tipRisk">尽量绕开<b>红色危险点</b>。</li>
       </ul>
     </div>
 
     <div class="help-section">
-      <div class="help-section-title">🏆 天赋升级</div>
-      <p>每达一定高度弹出<b>三选一天赋</b>：加大体力槽、被动回血、休息加成、药剂延长、免疫危险点……按自己风格选。</p>
+      <div class="help-section-title" data-i18n="helpUpgrades">天赋升级</div>
+      <p data-i18n-html="upgradeBody">获得足够经验时，<b>从三项天赋中选一项</b>来强化攀登能力。</p>
     </div>
 
     </div><!-- /help-inner -->
-    <button class="help-close" id="helpCloseBtn">我知道了</button>
+    <button class="help-close" id="helpCloseBtn" data-i18n="gotIt">我知道了</button>
   </div><!-- /help-box -->
 </div>
 
@@ -1009,13 +1782,13 @@
 <div class="xp-vertical" id="xpVertical">
   <span class="hud-level" id="hudLevel">Lv.1</span>
   <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill"></div></div>
-  <div class="xp-label">EXP</div>
+  <div class="xp-label" data-i18n="xp">经验</div>
 </div>
 
 <!-- Level Up Screen -->
 <div class="overlay hidden" id="levelUpScreen">
-  <div class="lu-title">LEVEL UP</div>
-  <div class="lu-subtitle" id="luLevel">等级 2</div>
+  <div class="lu-title" data-i18n="levelUp">等级提升</div>
+  <div class="lu-subtitle" id="luLevel" data-i18n="levelInitial">等级 2</div>
   <div class="lu-cards" id="luCards"></div>
 </div>
 
@@ -1023,13 +1796,13 @@
 <!-- Height Milestone & Streak & Mountain（统一通知条） -->
 <div class="milestone-popup" id="milestonePopup">
   <div class="milestone-height" id="milestoneHeight">100m</div>
-  <div class="milestone-label">New Height Record</div>
+  <div class="milestone-label" data-i18n="record">新高度纪录</div>
 </div>
 
 <!-- Combo Streak Display（兼容保留但不再显示） -->
 <div class="streak-display" id="streakDisplay">
   <div class="streak-number" id="streakNumber">0</div>
-  <div class="streak-label">STREAK</div>
+  <div class="streak-label" data-i18n="streakLabel">连续攀登</div>
 </div>
 
 <!-- 统一通知条 -->
@@ -1108,9 +1881,9 @@ const ONLINE_URL = 'https://mynameisspiderman266-stack.github.io/summit-rush-pla
 function getShareUrl() {
   // 只要当前不是线上 http(s) 页面（比如本地 file:// 预览），就强制用线上地址
   if (location.protocol === 'http:' || location.protocol === 'https:') {
-    return location.origin + location.pathname;
+    return location.origin + location.pathname + '?lang=' + gameLanguage;
   }
-  return ONLINE_URL;
+  return ONLINE_URL + '?lang=' + gameLanguage;
 }
 
 // ── Game State ──
@@ -1180,24 +1953,24 @@ function calcXpToNext(lv) {
 // Upgrade definitions —— 14 张卡，覆盖体力/攀爬/恢复/保护/经济/风险 六大方向
 const UPGRADES = [
   // 核心三轴（可重复抽到的常规强化）
-  { id: 'reach',    icon: '🦅', name: '臂展强化',  desc: '跳跃距离 +20%',      apply: () => { reachBonus += getHoldReach() * 0.20; } },
-  { id: 'maxstam',  icon: '💪', name: '体力上限',  desc: '最大体力 +25',       apply: () => { maxStaminaBonus += 25; stamina = Math.min(stamina + 25, getMaxStamina()); } },
-  { id: 'drain',    icon: '🧘', name: '耐力训练',  desc: '体力消耗 -15%',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.15); } },
-  { id: 'reach2',   icon: '🪝', name: '攀岩钩爪',  desc: '跳跃距离 +15%',      apply: () => { reachBonus += getHoldReach() * 0.15; } },
-  { id: 'maxstam2', icon: '❤️', name: '心肺强化',  desc: '最大体力 +15',       apply: () => { maxStaminaBonus += 15; stamina = Math.min(stamina + 15, getMaxStamina()); } },
-  { id: 'drain2',   icon: '🌬️', name: '呼吸法',    desc: '体力消耗 -10%',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.10); } },
+  { id: 'reach',    icon: '🦅',      apply: () => { reachBonus += getHoldReach() * 0.20; } },
+  { id: 'maxstam',  icon: '💪',       apply: () => { maxStaminaBonus += 25; stamina = Math.min(stamina + 25, getMaxStamina()); } },
+  { id: 'drain',    icon: '⏳',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.15); } },
+  { id: 'reach2',   icon: '🪝',      apply: () => { reachBonus += getHoldReach() * 0.15; } },
+  { id: 'maxstam2', icon: '❤️',       apply: () => { maxStaminaBonus += 15; stamina = Math.min(stamina + 15, getMaxStamina()); } },
+  { id: 'drain2',   icon: '🌬️',      apply: () => { drainReduction = Math.min(0.7, drainReduction + 0.10); } },
   // 恢复 / 即时补给
-  { id: 'refill',   icon: '🍞', name: '能量补给',  desc: '立即恢复满体力',     apply: () => { stamina = getMaxStamina(); } },
-  { id: 'regen',    icon: '🌿', name: '自然恢复',  desc: '每秒回 +1 体力',     apply: () => { passiveRegen = (passiveRegen || 0) + 1.0; } },
-  { id: 'rest_eff', icon: '⛲', name: '休憩大师',  desc: '绿色休息点回体力速度 +40%', apply: () => { restBonus = (restBonus || 0) + 0.4; } },
+  { id: 'refill',   icon: '🍞',     apply: () => { stamina = getMaxStamina(); } },
+  { id: 'regen',    icon: '🌿',     apply: () => { passiveRegen = (passiveRegen || 0) + 1.0; } },
+  { id: 'rest_eff', icon: '⛲', apply: () => { restBonus = (restBonus || 0) + 0.4; } },
   // 保护 / 道具相关
-  { id: 'shield',   icon: '🛡️', name: '岩钉腰带',  desc: '首次致命坠落 自动挽救一次', apply: () => { deathSave = (deathSave || 0) + 1; } },
-  { id: 'potion2',  icon: '⚗️', name: '药剂学',    desc: '蓝色能量药剂持续时间 +50%', apply: () => { potionDurationMult = (potionDurationMult || 1) + 0.5; } },
+  { id: 'shield',   icon: '🛡️', apply: () => { deathSave = (deathSave || 0) + 1; } },
+  { id: 'potion2',  icon: '⚗️', apply: () => { potionDurationMult = (potionDurationMult || 1) + 0.5; } },
   // 经济 / 成长
-  { id: 'xpgain',   icon: '📖', name: '登山日记',  desc: '获得经验 +25%',      apply: () => { xpGainMult = (xpGainMult || 1) + 0.25; } },
-  { id: 'score',    icon: '💰', name: '赞助商',    desc: '得分 +30% · 显示更炫', apply: () => { scoreMult = (scoreMult || 1) + 0.30; } },
+  { id: 'xpgain',   icon: '📖',      apply: () => { xpGainMult = (xpGainMult || 1) + 0.25; } },
+  { id: 'score',    icon: '💰', apply: () => { scoreMult = (scoreMult || 1) + 0.30; } },
   // 高风险高回报
-  { id: 'gambler',  icon: '🎲', name: '冒险者',    desc: '红色危险点不会崩碎 但体力消耗 +10%', apply: () => { drainReduction = Math.max(-0.5, drainReduction - 0.10); dangerImmune = true; } },
+  { id: 'gambler',  icon: '⚠️', apply: () => { drainReduction = Math.max(-0.5, drainReduction - 0.10); dangerImmune = true; } },
 ];
 
 function gainXP(amount) {
@@ -1214,7 +1987,7 @@ function gainXP(amount) {
 
 function showLevelUp() {
   state = STATE.LEVELUP;
-  document.getElementById('luLevel').textContent = `等级 ${level}`;
+  document.getElementById('luLevel').textContent = tr('levelLong', { level });
 
   // Pick 3 random upgrades
   const available = [...UPGRADES];
@@ -1229,10 +2002,11 @@ function showLevelUp() {
   picks.forEach(upg => {
     const card = document.createElement('div');
     card.className = 'lu-card';
+    card.dataset.upgradeId = upg.id;
     card.innerHTML = `
       <span class="lu-card-icon">${upg.icon}</span>
-      <div class="lu-card-name">${upg.name}</div>
-      <div class="lu-card-desc">${upg.desc}</div>
+      <div class="lu-card-name">${tr(`upgrade.${upg.id}.name`)}</div>
+      <div class="lu-card-desc">${tr(`upgrade.${upg.id}.desc`)}</div>
     `;
     card.addEventListener('click', () => selectUpgrade(upg));
     card.addEventListener('touchstart', (e) => { e.preventDefault(); selectUpgrade(upg); }, { passive: false });
@@ -1258,27 +2032,27 @@ function selectUpgrade(upg) {
 // ── 中国名山 / 世界高峰彩蛋数据（按实际海拔 m 排序） ──
 // 玩家到达某座山的海拔时，弹出「你已登上 XX 的高度」
 const MOUNTAINS = [
-  { m: 150,   name: '中山陵',       region: '江苏 · 紫金山', tip: '南京紫金山主峰 约 448m，已攀半程' },
-  { m: 300,   name: '景山',         region: '北京 · 故宫北',  tip: '紫禁城制高点 · 海拔约 88m（你已超过）' },
-  { m: 500,   name: '武夷山',       region: '福建 · 南平',    tip: '丹霞地貌代表 · 主峰黄岗山 2158m' },
-  { m: 800,   name: '钟山',         region: '南京',           tip: '六朝古都屏障 · 海拔约 448m（你已登顶）' },
-  { m: 1100,  name: '紫金山天文台',  region: '江苏',           tip: '海拔 267m，你已俯视山脊' },
-  { m: 1545,  name: '泰山',         region: '山东 · 五岳之首', tip: '孔子登泰山而小天下' },
-  { m: 1864,  name: '华山南峰',     region: '陕西 · 五岳之西', tip: '奇险天下第一山' },
-  { m: 2017,  name: '黄山莲花峰',   region: '安徽',           tip: '黄山最高峰 · "五岳归来不看山"' },
-  { m: 2154,  name: '武夷山黄岗山', region: '福建',           tip: '华东第一高峰' },
-  { m: 2667,  name: '庐山大汉阳峰', region: '江西 · 九江',    tip: '"不识庐山真面目"' },
-  { m: 3079,  name: '峨眉山金顶',   region: '四川',           tip: '佛教四大名山 · 普贤道场' },
-  { m: 3767,  name: '玉山',         region: '台湾',           tip: '台湾最高峰 · 东亚最高峰之一' },
-  { m: 4300,  name: '拉萨',         region: '西藏',           tip: '日光之城 · 海拔 3650m' },
-  { m: 5000,  name: '珠峰大本营',   region: '西藏 · 定日',    tip: '海拔 5200m，登山者起点' },
-  { m: 5596,  name: '玉龙雪山',     region: '云南 · 丽江',    tip: '北半球最南端雪山' },
-  { m: 6178,  name: '玉珠峰',       region: '青海 · 昆仑山',  tip: '入门级雪山 · 攀登者摇篮' },
-  { m: 6740,  name: '梅里雪山',     region: '云南 · 德钦',    tip: '神山卡瓦格博 · 至今无人登顶' },
-  { m: 7556,  name: '贡嘎山',       region: '四川',           tip: '蜀山之王' },
-  { m: 8012,  name: '希夏邦马',     region: '西藏',           tip: '完全在中国境内的 8000 米山峰' },
-  { m: 8611,  name: 'K2 乔戈里',    region: '新疆 · 喀喇昆仑', tip: '世界第二高峰 · 最难攀登的 8000m' },
-  { m: 8848,  name: '珠穆朗玛峰',   region: '西藏 · 中尼边境', tip: '世界之巅 · 地球最高点 8848.86m' },
+  { m: 150 },
+  { m: 300 },
+  { m: 500 },
+  { m: 800 },
+  { m: 1100 },
+  { m: 1545 },
+  { m: 1864 },
+  { m: 2017 },
+  { m: 2154 },
+  { m: 2667 },
+  { m: 3079 },
+  { m: 3767 },
+  { m: 4300 },
+  { m: 5000 },
+  { m: 5596 },
+  { m: 6178 },
+  { m: 6740 },
+  { m: 7556 },
+  { m: 8012 },
+  { m: 8611 },
+  { m: 8848 },
 ];
 
 // 通知系统：统一显示里程碑、名山、streak、救援等提示
@@ -1307,7 +2081,7 @@ function hideNotice() {
 }
 // 给 triggerFall 里的救援调用
 function showStreakMessage(text, color) {
-  showNotice(text, '继续攀登', 'save', 4, 1.6);
+  showNotice(text, tr('keepClimbing'), 'save', 4, 1.6);
 }
 
 // 名山解锁状态
@@ -1316,7 +2090,7 @@ function checkMountainMilestone(heightM) {
   for (const mt of MOUNTAINS) {
     if (heightM >= mt.m && !unlockedMountains.has(mt.m)) {
       unlockedMountains.add(mt.m);
-      showNotice(`已达 ${mt.name} 高度`, `${mt.m}m · ${mt.region} · ${mt.tip}`, 'mountain', 3, 2.8);
+      showNotice(tr('altitudeMilestone', { name: mountainName(mt) }), `${mt.m} m · ${tr('record')}`, 'mountain', 3, 2.8);
       playTone(660, 0.18, 'sine', 0.08);
       setTimeout(() => playTone(990, 0.22, 'sine', 0.06), 140);
       return true;
@@ -1344,7 +2118,7 @@ function checkMilestone() {
 }
 
 function showMilestone(height) {
-  showNotice(`${height}m`, 'NEW HEIGHT RECORD', 'milestone', 2, 1.8);
+  showNotice(`${height}m`, tr('record'), 'milestone', 2, 1.8);
 }
 
 // ── Constants ──
@@ -1358,7 +2132,7 @@ const GRAVITY = 400;
 const HOLD_TYPES = {
   NORMAL: { color: '#a0856b', radiusMin: 10, radiusMax: 18, label: '' },
   GOOD:   { color: '#d4a853', radiusMin: 14, radiusMax: 22, label: '' },
-  REST:   { color: '#39ff14', radiusMin: 16, radiusMax: 24, label: '休' },
+  REST:   { color: '#39ff14', radiusMin: 16, radiusMax: 24, label: 'restMark' },
   SMALL:  { color: '#ff8a65', radiusMin: 6, radiusMax: 10, label: '' },
   DANGER: { color: '#ff1744', radiusMin: 8, radiusMax: 14, label: '!' },
   POTION: { color: '#00e5ff', radiusMin: 16, radiusMax: 20, label: '⚡' },
@@ -1637,10 +2411,10 @@ class Hold {
     // Label for rest/danger holds
     if (this.config.label) {
       ctx.fillStyle = '#fff';
-      ctx.font = `bold ${Math.max(9, r * 0.6)}px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+      ctx.font = `bold ${Math.max(9, r * 0.6)}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(this.config.label, 0, 0);
+      ctx.fillText(this.config.label === 'restMark' ? tr('restMark') : this.config.label, 0, 0);
     }
 
     // Grabbed indicator
@@ -2186,7 +2960,7 @@ function handleClick(cx, cy) {
   totalGrabs++;
   // Streak 里程碑通知（10/25/50/100...）
   if (totalGrabs === 10 || totalGrabs === 25 || totalGrabs === 50 || totalGrabs === 100 || (totalGrabs > 0 && totalGrabs % 100 === 0)) {
-    showNotice(`${totalGrabs} STREAK`, '连续攀登 · 保持节奏', 'streak', 1, 1.2);
+    showNotice(tr('grabStreak', { count: totalGrabs }), tr('keepClimbing'), 'streak', 1, 1.2);
   }
 
   // XP gain: 仅在向上攀爬时获得（base 5 + combo bonus，受 登山日记 加成）
@@ -2233,10 +3007,8 @@ function handleClick(cx, cy) {
   }
 }
 
-function triggerFall() {
-  if (!climber || climber.falling) return;
-  // 岩钉腰带：首次坠落自动挽救
-  if (deathSave > 0) {
+function tryRescue() {
+  if (deathSave > 0 && climber) {
     deathSave--;
     stamina = getMaxStamina();
     staminaShieldTimer = 3; // 救援后给 3 秒无敌缓冲
@@ -2244,9 +3016,14 @@ function triggerFall() {
     spawnParticle(climber.x, climber.y, 'rest', 16);
     playTone(880, 0.2, 'sine', 0.1);
     setTimeout(() => playTone(1320, 0.25, 'sine', 0.08), 120);
-    showStreakMessage('岩钉腰带 · 挽救一次!', '#ffd166');
-    return;
+    showStreakMessage(tr('rescue'), '#ffd166');
+    return true;
   }
+  return false;
+}
+
+function triggerFall() {
+  if (!climber || climber.falling || tryRescue()) return;
   climber.falling = true;
   climber.fallVel = 0;
   sfxFall();
@@ -2529,7 +3306,7 @@ function drawStaminaRing(ctx, climber) {
 }
 
 function drawAltitudeMarkers(ctx) {
-  ctx.font = "10px 'SF Mono', Menlo, Monaco, Consolas, 'Courier New', monospace";
+  ctx.font = "10px ui-monospace, monospace";
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.textAlign = 'left';
 
@@ -2563,13 +3340,13 @@ function updateHUD() {
 
   const comboEl = document.getElementById('hudCombo');
   if (combo >= 2 && performance.now() - lastGrabTime < COMBO_TIMEOUT) {
-    comboEl.textContent = `${combo}x COMBO`;
+    comboEl.textContent = tr('combo', { combo });
   } else {
     comboEl.textContent = '';
   }
 
   // Level & XP（竖向进度条用 height）
-  document.getElementById('hudLevel').textContent = `Lv.${level}`;
+  document.getElementById('hudLevel').textContent = tr('levelShort', { level });
   const xpPct = (xp / xpToNext) * 100;
   document.getElementById('xpFill').style.height = `${xpPct}%`;
 
@@ -2667,7 +3444,10 @@ function startGame() {
   document.getElementById('helpFab').classList.add('hidden');
 }
 
+let lastEndReason = null;
 function endGame(reason) {
+  if (state === STATE.OVER || tryRescue()) return;
+  lastEndReason = reason;
   state = STATE.OVER;
   document.getElementById('hud').classList.remove('active');
   document.getElementById('helpFab').classList.add('hidden');
@@ -2678,43 +3458,38 @@ function endGame(reason) {
   document.getElementById('finalScore').textContent = score;
   document.getElementById('finalCombo').textContent = `${maxCombo}x`;
   document.getElementById('finalTime').textContent = `${Math.floor(gameTime)}s`;
-  document.getElementById('finalLevel').textContent = `Lv.${level}`;
+  document.getElementById('finalLevel').textContent = tr('levelShort', { level });
   document.getElementById('finalGrabs').textContent = totalGrabs;
 
-  // 展示本局解锁的名山（按高度排序取最高几座）
-  const mtEl = document.getElementById('finalMountains');
-  if (mtEl) {
-    const unlocked = MOUNTAINS.filter(m => unlockedMountains.has(m.m));
-    if (unlocked.length > 0) {
-      const top = unlocked.slice(-5); // 最高的 5 座
-      mtEl.innerHTML = '🏔️ 本局登顶高度：<br>' +
-        top.map(m => `<span style="color:#ffd166">${m.name}</span> · ${m.region} · ${m.m}m`).join('<br>');
-    } else {
-      mtEl.innerHTML = '';
-    }
-  }
-
-  // 动态死因文案
-  const titleText = {
-    stamina: '安全回到地面',
-    fall:    '抓空了',
-    hazard:  '被击落',
-    danger:  '岩点崩塌'
-  }[reason] || '直升机来了';
-  const reasonText = {
-    stamina: '体力耗尽，你回到了初始营地',
-    fall:    '抓空了 — 一次失误就足以让你回到地面',
-    hazard:  '被飞来的意外击中，没能稳住身体',
-    danger:  '那块岩点碎了，你来不及换手'
-  }[reason] || '你平安回到地面';
-  const title = document.getElementById('goTitle');
-  const sub = document.querySelector('#gameOverScreen .go-subtitle');
-  if (title) title.textContent = titleText;
-  if (sub) sub.textContent = `${reasonText} · 本次攀登数据`;
+  renderGameOverText();
 
   setTimeout(() => {
     document.getElementById('gameOverScreen').classList.remove('hidden');
   }, 400);
+}
+
+function mountainName(marker) {
+  return tr(`mountain.${marker.m}`);
+}
+
+function renderGameOverText() {
+  const reason = ['stamina','fall','hazard','danger'].includes(lastEndReason) ? lastEndReason : 'other';
+  document.getElementById('goTitle').textContent = tr(`end.${reason}.title`);
+  document.querySelector('#gameOverScreen .go-subtitle').textContent = tr(`end.${reason}.desc`);
+  document.getElementById('finalLevel').textContent = tr('levelShort', { level });
+  const mtEl = document.getElementById('finalMountains');
+  const top = MOUNTAINS.filter(marker => unlockedMountains.has(marker.m)).slice(-5);
+  mtEl.replaceChildren();
+  if (top.length) {
+    const heading = document.createElement('div');
+    heading.textContent = tr('milestoneList');
+    mtEl.appendChild(heading);
+    for (const marker of top) {
+      const row = document.createElement('div');
+      row.textContent = `${mountainName(marker)} · ${marker.m} m`;
+      mtEl.appendChild(row);
+    }
+  }
 }
 
 // ── Event Listeners ──
@@ -2748,10 +3523,10 @@ if (startShareBtn) {
   startShareBtn.addEventListener('click', function(e){
     e.stopPropagation();
     var url = getShareUrl();
-    var text = '🧗‍♂️ 推荐一个小游戏：峰顶之路 Summit Rush\n单手攀岩挑战，21座中国名山等你征服 🏔️\n' + url;
+    var text = tr('inviteText') + url;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function(){
-        showToast('邀请文案已复制 ✓');
+        showToast(tr('inviteCopied'));
       }).catch(function(){ fallbackCopy(text); });
     } else {
       fallbackCopy(text);
@@ -2774,15 +3549,7 @@ function showToast(msg) {
 function buildShareText() {
   var heightM = Math.floor(maxHeight / 10);
   var url = getShareUrl();
-  // 根据高度生成不同档位的自夸文案
-  var brag;
-  if (heightM >= 8000) brag = '🏆 我爬到了 ' + heightM + 'm，珠峰在脚下！';
-  else if (heightM >= 5000) brag = '🏔️ 冲到 ' + heightM + 'm，雪线之上的风景只属于攀登者';
-  else if (heightM >= 3000) brag = '⛰️ 登顶 ' + heightM + 'm，这次是认真的';
-  else if (heightM >= 1000) brag = '🧗 ' + heightM + 'm，我的纪录在刷新';
-  else brag = '🧗‍♂️ 刚爬了 ' + heightM + 'm，来试试你能爬多高？';
-
-  return brag + '\n\n得分 ' + score + ' · Lv.' + level + ' · 连击 ' + maxCombo + 'x\n\n《峰顶之路》单手攀岩挑战 👇\n' + url;
+  return tr('shareResult', { height: heightM, score, level, combo: maxCombo }) + url;
 }
 
 // ── 分享功能：复制战绩文案 ──
@@ -2791,7 +3558,7 @@ document.getElementById('shareTextBtn').addEventListener('click', function(){
   // 优先用现代 API
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function(){
-      showToast('已复制 ✓ 到微信粘贴即可');
+      showToast(tr('copied'));
     }).catch(function(){
       fallbackCopy(text);
     });
@@ -2813,9 +3580,9 @@ function fallbackCopy(text) {
   ta.setSelectionRange(0, text.length);
   try {
     var ok = document.execCommand('copy');
-    showToast(ok ? '已复制 ✓ 到微信粘贴即可' : '请手动复制文案');
+    showToast(ok ? tr('copied') : tr('manualCopy'));
   } catch(err) {
-    showToast('请手动复制文案');
+    showToast(tr('manualCopy'));
   }
   document.body.removeChild(ta);
 }
@@ -2884,35 +3651,35 @@ function drawShareImage() {
 
   // 顶部标题
   ctx.textAlign = 'center';
-  ctx.font = '600 22px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '600 22px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.fillText('峰顶之路 · Summit Rush', W / 2, 56);
+  ctx.fillText(tr('title'), W / 2, 56, W - 120);
 
   // 主数据：高度（超大）
   var heightM = Math.floor(maxHeight / 10);
-  ctx.font = '900 160px "SF Mono", Menlo, monospace';
+  ctx.font = '900 160px monospace';
   var grad = ctx.createLinearGradient(0, 120, 0, 260);
   grad.addColorStop(0, '#ff6b2b');
   grad.addColorStop(1, '#ffd166');
   ctx.fillStyle = grad;
-  ctx.fillText(heightM, W / 2, 260);
+  ctx.fillText(heightM, W / 2, 260, W - 80);
 
-  ctx.font = '600 28px -apple-system, "PingFang SC", sans-serif';
+  ctx.font = '600 28px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.fillText('米 · METERS', W / 2, 300);
+  ctx.fillText(tr('meters'), W / 2, 300, W - 100);
 
   // 称号（按高度）
   var title;
-  if (heightM >= 8000) title = '🏆 登顶珠峰';
-  else if (heightM >= 5000) title = '❄️ 雪线征服者';
-  else if (heightM >= 3000) title = '⛰️ 高海拔挑战者';
-  else if (heightM >= 1000) title = '🧗 热血攀岩手';
-  else if (heightM >= 300) title = '💪 初露锋芒';
-  else title = '🌱 勇敢起步';
+  if (heightM >= 8000) title = tr('rank8000');
+  else if (heightM >= 5000) title = tr('rank5000');
+  else if (heightM >= 3000) title = tr('rank3000');
+  else if (heightM >= 1000) title = tr('rank1000');
+  else if (heightM >= 300) title = tr('rank300');
+  else title = tr('rankStart');
 
-  ctx.font = '700 36px -apple-system, "PingFang SC", sans-serif';
+  ctx.font = '700 36px system-ui, sans-serif';
   ctx.fillStyle = '#ffd166';
-  ctx.fillText(title, W / 2, 360);
+  ctx.fillText(title, W / 2, 360, W - 100);
 
   // 分隔线
   ctx.strokeStyle = 'rgba(255,255,255,0.15)';
@@ -2924,10 +3691,10 @@ function drawShareImage() {
 
   // 四格数据
   var stats = [
-    { label: '得分', value: String(score) },
-    { label: '最大连击', value: maxCombo + 'x' },
-    { label: '等级', value: 'Lv.' + level },
-    { label: '耗时', value: Math.floor(gameTime) + 's' }
+    { label: tr('score'), value: String(score) },
+    { label: tr('bestCombo'), value: maxCombo + 'x' },
+    { label: tr('level'), value: tr('levelShort', { level }) },
+    { label: tr('time'), value: Math.floor(gameTime) + 's' }
   ];
   var sx0 = 60, sy0 = 440;
   var cw = (W - 120) / 2;
@@ -2935,24 +3702,24 @@ function drawShareImage() {
   stats.forEach(function(s, i){
     var x = sx0 + (i % 2) * cw;
     var y = sy0 + Math.floor(i / 2) * ch;
-    ctx.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.font = '500 20px system-ui, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.textAlign = 'center';
-    ctx.fillText(s.label, x + cw / 2, y + 28);
-    ctx.font = '800 42px "SF Mono", Menlo, monospace';
+    ctx.fillText(s.label, x + cw / 2, y + 28, cw - 12);
+    ctx.font = '800 42px monospace';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(s.value, x + cw / 2, y + 72);
+    ctx.fillText(s.value, x + cw / 2, y + 72, cw - 12);
   });
 
   // 底部挑战文字
-  ctx.font = '600 24px -apple-system, "PingFang SC", sans-serif';
+  ctx.font = '600 24px system-ui, sans-serif';
   ctx.fillStyle = '#ff6b2b';
   ctx.textAlign = 'center';
   var challenge;
-  if (heightM >= 5000) challenge = '你敢来挑战我的纪录吗？';
-  else if (heightM >= 1000) challenge = '来和我比比谁爬得更高 →';
-  else challenge = '一起来爬山吧 →';
-  ctx.fillText(challenge, W / 2, 710);
+  if (heightM >= 5000) challenge = tr('challengeHigh');
+  else if (heightM >= 1000) challenge = tr('challengeMid');
+  else challenge = tr('challengeStart');
+  ctx.fillText(challenge, W / 2, 710, W - 90);
 
   // ── 二维码区域 ──
   var shareUrl = getShareUrl(); // 本地预览时自动切换为线上 CDN 地址
@@ -2989,14 +3756,14 @@ function drawShareImage() {
     // 二维码失败：显示占位文字
     ctx.fillStyle = '#666';
     ctx.font = '16px sans-serif';
-    ctx.fillText('二维码加载中', qrX + qrSize / 2, qrY + qrSize / 2);
+    ctx.fillText(tr('qrFallback'), qrX + qrSize / 2, qrY + qrSize / 2, qrSize - 12);
   }
 
   // 二维码说明文字
-  ctx.font = '500 16px -apple-system, "PingFang SC", sans-serif';
+  ctx.font = '500 16px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.textAlign = 'center';
-  ctx.fillText('长按识别二维码 · 开始挑战', W / 2, qrY + qrSize + 28);
+  ctx.fillText(tr('scanQr'), W / 2, qrY + qrSize + 28, W - 80);
 
   // 山形装饰：右上角 logo
   ctx.strokeStyle = 'rgba(255,107,43,0.7)';
@@ -3017,7 +3784,25 @@ function drawShareImage() {
   }
 }
 
+function updateGameLanguage() {
+  localizeStatic();
+  if (lastEndReason && state === STATE.OVER) renderGameOverText();
+  if (state === STATE.LEVELUP) {
+    document.getElementById('luLevel').textContent = tr('levelLong', { level });
+    for (const card of document.querySelectorAll('[data-upgrade-id]')) {
+      card.querySelector('.lu-card-name').textContent = tr(`upgrade.${card.dataset.upgradeId}.name`);
+      card.querySelector('.lu-card-desc').textContent = tr(`upgrade.${card.dataset.upgradeId}.desc`);
+    }
+  }
+  if (state === STATE.PLAYING) { hideNotice(); updateHUD(); }
+}
+document.querySelector('.language-switch').addEventListener('click', event => {
+  const requested = event.target.closest('button[data-language]')?.dataset.language;
+  if (requested && requested !== gameLanguage) { setGameLanguage(requested); updateGameLanguage(); }
+});
+
 // Init
+updateGameLanguage();
 initClouds();
 initStars();
 requestAnimationFrame(gameLoop);
@@ -3038,7 +3823,7 @@ requestAnimationFrame(gameLoop);
   // 禁止双击放大（但跳过 IMG，避免干扰长按）
   var lastTouch = 0;
   document.addEventListener('touchend', function(e){
-    if (e.target && e.target.tagName === 'IMG') return;
+    if (e.target !== document.getElementById('gameCanvas')) return;
     var now = Date.now();
     if (now - lastTouch <= 300) { e.preventDefault(); }
     lastTouch = now;
@@ -3046,7 +3831,7 @@ requestAnimationFrame(gameLoop);
 
   // 禁止 body 滚动 / 下拉刷新
   document.body.addEventListener('touchmove', function(e){
-    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'IMG') {
+    if (e.target === document.getElementById('gameCanvas')) {
       e.preventDefault();
     }
   }, { passive:false });
