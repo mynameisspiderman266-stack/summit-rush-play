@@ -775,22 +775,44 @@
     font-family: inherit;
   }
   .share-modal-close:active { background: rgba(255,255,255,0.2); }
-  /* Language controls and text fit shared by both locales. */
-  .language-switch {
+  /* Settings and language controls. */
+  .settings-fab {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    left: 50%; transform: translateX(-50%); z-index: 35;
-    display: flex; gap: 2px; padding: 3px;
-    border: 1px solid rgba(255, 215, 0, .24); border-radius: 20px;
-    background: rgba(20, 16, 12, .92);
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: calc(env(safe-area-inset-left, 0px) + 14px);
+    width: 42px; height: 42px; z-index: 80;
+    display: grid; place-items: center;
+    border: 1.5px solid rgba(255,215,0,.5); border-radius: 50%;
+    background: rgba(20,16,12,.85); color: var(--accent-gold);
+    cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.5);
   }
+  .settings-fab svg { width: 21px; height: 21px; }
+  .settings-fab:active { transform: scale(.92); }
+  #hud.active ~ .settings-fab { left: 50%; transform: translateX(-50%); }
+  #hud.active ~ .settings-fab:active { transform: translateX(-50%) scale(.92); }
+  .in-weixin-ios .settings-fab { top: calc(env(safe-area-inset-top, 0px) + 56px); }
+  .settings-dialog {
+    position: fixed; inset: 0; margin: auto;
+    width: min(360px, calc(100vw - 32px)); height: fit-content;
+    max-height: calc(100vh - 32px); overflow-y: auto;
+    touch-action: pan-y; overscroll-behavior: contain;
+    border: 1px solid rgba(255,215,0,.3); border-radius: 16px;
+    padding: 24px 20px 0;
+    color: #fff; background: linear-gradient(180deg,#241a12,#100c09);
+    box-shadow: 0 12px 40px rgba(0,0,0,.65);
+  }
+  .settings-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(6px); }
+  .settings-dialog h2 { color: var(--accent-gold); text-align: center; font-size: 1.5rem; margin-bottom: 24px; }
+  .settings-label { color: #fff; font-size: .95rem; font-weight: 600; margin-bottom: 10px; }
+  .language-switch { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; padding: 4px; border: 1px solid rgba(255,215,0,.24); border-radius: 10px; background: rgba(255,255,255,.04); }
   .language-switch button {
-    border: 0; border-radius: 15px; padding: 6px 10px;
-    background: transparent; color: #ddd; font: 600 12px system-ui, sans-serif;
+    border: 0; border-radius: 7px; min-height: 44px; padding: 8px;
+    background: transparent; color: #ddd; font: 600 .93rem system-ui, sans-serif;
     white-space: nowrap; cursor: pointer;
   }
   .language-switch button[aria-pressed="true"] { background: #ffd166; color: #20150b; }
-  .language-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .settings-dialog button:focus-visible, .settings-fab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .settings-close { display: block; width: calc(100% + 40px); margin: 24px -20px 0; }
   #startScreen, #gameOverScreen, #levelUpScreen {
     padding: calc(env(safe-area-inset-top, 0px) + 48px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
     overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
@@ -842,7 +864,6 @@
     .lu-card-desc { grid-area: desc; font-size: .76rem; text-wrap: pretty; }
   }
   @media (max-width: 360px) {
-    .language-switch button { padding-inline: 8px; }
     .hold-guide { padding-inline: 9px; }
     .hg-item { gap: 5px; }
     .hg-txt { gap: 5px; }
@@ -1164,6 +1185,18 @@ const translations = {
   "languageAria": [
     "语言",
     "Language"
+  ],
+  "settingsTitle": [
+    "设置",
+    "Settings"
+  ],
+  "languageChinese": [
+    "中文",
+    "Chinese"
+  ],
+  "languageEnglish": [
+    "英文",
+    "English"
   ],
   "levelLong": [
     "等级 {level}",
@@ -1549,10 +1582,6 @@ function localizeStatic() {
 </script>
 </head>
 <body>
-<div class="language-switch" role="group" aria-label="语言" data-i18n-aria="languageAria">
-  <button type="button" data-language="zh" lang="zh-CN" aria-pressed="false">中文</button>
-  <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
-</div>
 
 <!-- Start Screen -->
 <div class="overlay" id="startScreen">
@@ -1700,6 +1729,22 @@ function localizeStatic() {
     <div class="hud-value" id="hudOxygen" style="font-size:clamp(0.7rem,1.8vw,0.9rem);color:#80cbc4">100%</div>
   </div>
 </div>
+
+<button type="button" class="settings-fab" id="settingsFab" aria-label="设置" data-i18n-aria="settingsTitle" aria-haspopup="dialog" aria-controls="settingsDialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M12 2.8h2.2l.6 2.5 2 .9 2.2-1.3 1.6 1.6-1.3 2.2.9 2 2.5.6v2.4l-2.5.6-.9 2 1.3 2.2-1.6 1.6-2.2-1.3-2 .9-.6 2.5H9.8l-.6-2.5-2-.9L5 20.1l-1.6-1.6 1.3-2.2-.9-2-2.5-.6v-2.4l2.5-.6.9-2-1.3-2.2L5 4.9l2.2 1.3 2-.9.6-2.5z" transform="translate(.65 .3) scale(.95)"/>
+    <circle cx="12" cy="12" r="3.2"/>
+  </svg>
+</button>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle" data-i18n="settingsTitle">设置</h2>
+  <div class="settings-label" data-i18n="languageAria">语言</div>
+  <div class="language-switch" role="group" aria-label="语言" data-i18n-aria="languageAria">
+    <button type="button" data-language="zh" data-i18n="languageChinese" aria-pressed="false">中文</button>
+    <button type="button" data-language="en" data-i18n="languageEnglish" aria-pressed="false">英文</button>
+  </div>
+  <button type="button" class="help-close settings-close" id="settingsClose" data-i18n="close">关闭</button>
+</dialog>
 
 <!-- 帮助按钮（首页 + 游戏内） -->
 <button class="help-fab" id="helpFab" aria-label="帮助" data-i18n-aria="helpAria">?</button>
@@ -1903,6 +1948,7 @@ let combo = 0;
 let maxCombo = 0;
 let stamina = 100;
 let gameTime = 0;
+let gameplayTimers = [];
 let lastGrabTime = 0;
 let shakeAmount = 0;
 let reachableHolds = [];
@@ -2994,7 +3040,7 @@ function handleClick(cx, cy) {
 
   // Danger hold - might crumble
   if (hold.type === 'DANGER' && !dangerImmune && Math.random() < 0.3) {
-    setTimeout(() => {
+    gameplayTimers.push({ at: gameTime + 0.8 + Math.random() * 0.5, run: () => {
       if (climber && !climber.falling && state === STATE.PLAYING &&
           Math.abs(climber.x - hold.x) < 5 && Math.abs(climber.y - hold.y) < 5) {
         spawnParticle(hold.x, hold.y, 'danger', 10);
@@ -3003,7 +3049,7 @@ function handleClick(cx, cy) {
         stamina = 0;
         endGame('danger');
       }
-    }, 800 + Math.random() * 500);
+    } });
   }
 }
 
@@ -3029,9 +3075,9 @@ function triggerFall() {
   sfxFall();
   shakeAmount = 12;
 
-  setTimeout(() => {
+  gameplayTimers.push({ at: gameTime + 1.5, run: () => {
     endGame('fall');
-  }, 1500);
+  } });
 }
 
 canvas.addEventListener('click', e => {
@@ -3065,7 +3111,7 @@ function gameLoop(timestamp) {
   const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
   lastTime = timestamp;
 
-  if (state === STATE.PLAYING) {
+  if (state === STATE.PLAYING && !settingsDialog.open) {
     update(dt);
   } else if (state === STATE.LEVELUP) {
     // Still render but don't update game logic
@@ -3082,6 +3128,12 @@ function update(dt) {
   if (!climber) return;
 
   climber.update(dt);
+  const due = gameplayTimers.filter(timer => timer.at <= gameTime);
+  gameplayTimers = gameplayTimers.filter(timer => timer.at > gameTime);
+  for (const timer of due) {
+    timer.run();
+    if (state !== STATE.PLAYING) return;
+  }
 
   // Camera follows climber
   camera.targetY = climber.y - H * 0.6;
@@ -3395,6 +3447,7 @@ function startGame() {
   maxCombo = 0;
   stamina = 100;
   gameTime = 0;
+  gameplayTimers = [];
   lastGrabTime = 0;
   shakeAmount = 0;
   generatedUpTo = 50;
@@ -3796,7 +3849,20 @@ function updateGameLanguage() {
   }
   if (state === STATE.PLAYING) { hideNotice(); updateHUD(); }
 }
-document.querySelector('.language-switch').addEventListener('click', event => {
+const settingsDialog = document.getElementById('settingsDialog');
+const settingsFab = document.getElementById('settingsFab');
+settingsFab.addEventListener('click', () => {
+  settingsDialog.showModal();
+  settingsDialog.querySelector('[aria-pressed="true"]').focus();
+});
+document.getElementById('settingsClose').addEventListener('click', () => settingsDialog.close());
+settingsDialog.addEventListener('click', event => {
+  if (event.target !== settingsDialog) return;
+  const bounds = settingsDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) settingsDialog.close();
+});
+settingsDialog.querySelector('.language-switch').addEventListener('click', event => {
   const requested = event.target.closest('button[data-language]')?.dataset.language;
   if (requested && requested !== gameLanguage) { setGameLanguage(requested); updateGameLanguage(); }
 });
