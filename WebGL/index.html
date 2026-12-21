@@ -2,6 +2,54 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>
+// Set the actual page language before the shared SDK records its automatic visit.
+const languageStorageKey = 'summit-rush.language';
+function normalizeLanguage(value) {
+  if (/^zh(?:-|$)/i.test(value || '')) return 'zh';
+  if (/^en(?:-|$)/i.test(value || '')) return 'en';
+  return null;
+}
+function initialLanguage() {
+  const explicit = normalizeLanguage(new URL(location.href).searchParams.get('lang'));
+  if (explicit) return explicit;
+  try {
+    const saved = normalizeLanguage(localStorage.getItem(languageStorageKey));
+    if (saved) return saved;
+  } catch { /* Storage is optional. */ }
+  return /^zh(?:-|$)/i.test(navigator.language || navigator.languages?.[0] || '') ? 'zh' : 'en';
+}
+let gameLanguage = initialLanguage();
+document.documentElement.lang = gameLanguage === 'zh' ? 'zh-CN' : 'en';
+</script>
+<script src="yoyo-ops.js" data-project="summit-rush"></script>
+<script>
+// Analytics is optional and never changes the outcome of an operation in the game.
+function trackGameOps(event, stage) {
+  try {
+    if (window.YoYoOps?.enabled === false) return;
+    const pending = stage === undefined
+      ? window.YoYoOps?.track?.(event)
+      : window.YoYoOps?.track?.(event, { stage });
+    if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+  } catch { /* An unavailable analytics SDK must not interrupt play. */ }
+}
+let gameLoadStatus = 'pending';
+function reportGameLoad(status) {
+  if (gameLoadStatus !== 'pending') return;
+  gameLoadStatus = status;
+  trackGameOps(status);
+}
+window.addEventListener('error', event => {
+  // Only an actual error in the game's own page can mark startup as failed.
+  // A failed SDK request or another optional resource is not a game load failure.
+  if (gameLoadStatus !== 'pending' || !event.filename) return;
+  try {
+    const source = new URL(event.filename, location.href);
+    if (source.origin === location.origin && source.pathname === location.pathname) reportGameLoad('load_error');
+  } catch { /* Ignore unknown resource URLs. */ }
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, email=no, address=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -814,6 +862,16 @@
   }
   .language-switch button[aria-pressed="true"] { background: #ffd166; color: #20150b; }
   .settings-dialog button:focus-visible, .settings-fab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .settings-privacy { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,215,0,.15); }
+  .settings-privacy-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .settings-privacy-row .settings-label { margin: 0; min-width: 0; }
+  .settings-privacy-switch { flex: 0 0 auto; border: 1px solid rgba(255,215,0,.25); border-radius: 8px; min-width: 58px; min-height: 36px; padding: 6px 12px; color: #ddd; background: rgba(255,255,255,.05); font: 600 .84rem system-ui,sans-serif; cursor: pointer; }
+  .settings-privacy-switch[aria-checked="true"] { background: #ffd166; color: #20150b; }
+  .settings-privacy-switch:disabled { opacity: .55; cursor: default; }
+  .settings-privacy-text, .settings-privacy-status { color: rgba(255,255,255,.67); font-size: .78rem; line-height: 1.55; margin-top: 8px; }
+  .settings-privacy-status { color: #ffd166; }
+  .settings-quit { width: 100%; margin-top: 18px; min-height: 42px; padding: 8px 10px; border: 1px solid rgba(255,112,96,.55); border-radius: 8px; background: rgba(255,69,58,.08); color: #ff9b8f; font: 600 .92rem system-ui,sans-serif; cursor: pointer; }
+  .settings-quit[hidden] { display: none; }
   .settings-close { display: block; width: calc(100% + 40px); margin: 24px -20px 0; }
   #startScreen, #gameOverScreen, #levelUpScreen {
     padding: calc(env(safe-area-inset-top, 0px) + 48px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
@@ -902,7 +960,6 @@
 </style>
 <script>
 // Language selection: an explicit link, then the saved choice, then device preference.
-const languageStorageKey = 'summit-rush.language';
 const translations = {
   "title": [
     "峰顶之路",
@@ -1199,6 +1256,34 @@ const translations = {
   "languageEnglish": [
     "英文",
     "English"
+  ],
+  "privacyTitle": [
+    "匿名游戏数据",
+    "Anonymous data"
+  ],
+  "privacyBody": [
+    "YoYo Game Lab 使用腾讯云上海服务改善游戏体验，记录本页随机会话、游玩事件、语言、来源及设备类别和里程碑。不收集姓名或联系方式，可在此关闭采集。原始事件最多保留约 30 天，尊重浏览器 DNT/GPC。",
+    "YoYo Game Lab uses Tencent Cloud (Shanghai, China) to improve gameplay. We collect random page session IDs, play events, language, source category, device type and milestones. We collect no names or contact details. You can opt out here. Raw events are kept for about 30 days at most. We honor DNT/GPC."
+  ],
+  "privacyOn": [
+    "开启",
+    "On"
+  ],
+  "privacyOff": [
+    "关闭",
+    "Off"
+  ],
+  "privacyRestricted": [
+    "已按浏览器隐私设置停用采集。",
+    "Collection is disabled by your browser privacy settings."
+  ],
+  "privacyUnavailable": [
+    "数据服务暂不可用，游戏可正常游玩。",
+    "Data collection is unavailable. You can still play."
+  ],
+  "quitClimb": [
+    "退出本局",
+    "Quit climb"
   ],
   "levelLong": [
     "等级 {level}",
@@ -1533,22 +1618,6 @@ const translations = {
     "Mount Everest"
   ]
 };
-function normalizeLanguage(value) {
-  if (/^zh(?:-|$)/i.test(value || '')) return 'zh';
-  if (/^en(?:-|$)/i.test(value || '')) return 'en';
-  return null;
-}
-function initialLanguage() {
-  const url = new URL(location.href);
-  const explicit = normalizeLanguage(url.searchParams.get('lang'));
-  if (explicit) return explicit;
-  try {
-    const saved = normalizeLanguage(localStorage.getItem(languageStorageKey));
-    if (saved) return saved;
-  } catch { /* Some private browsing and file contexts block storage. */ }
-  return /^zh(?:-|$)/i.test(navigator.language || navigator.languages?.[0] || '') ? 'zh' : 'en';
-}
-let gameLanguage = initialLanguage();
 function tr(key, params = {}) {
   const text = translations[key]?.[gameLanguage === 'zh' ? 0 : 1];
   if (text === undefined) throw new Error('Missing translation: ' + key);
@@ -1563,7 +1632,6 @@ function setGameLanguage(value) {
     history.replaceState(null, '', url);
   } catch { /* optional URL update */ }
 }
-document.documentElement.lang = gameLanguage === 'zh' ? 'zh-CN' : 'en';
 function localizeStatic() {
   document.documentElement.lang = gameLanguage === 'zh' ? 'zh-CN' : 'en';
   document.title = tr('pageTitle');
@@ -1746,6 +1814,15 @@ function localizeStatic() {
     <button type="button" data-language="zh" data-i18n="languageChinese" aria-pressed="false">中文</button>
     <button type="button" data-language="en" data-i18n="languageEnglish" aria-pressed="false">英文</button>
   </div>
+  <div class="settings-privacy">
+    <div class="settings-privacy-row">
+      <div class="settings-label" id="opsPrivacyLabel" data-i18n="privacyTitle">匿名游戏数据</div>
+      <button type="button" class="settings-privacy-switch" id="opsPrivacyToggle" role="switch" aria-labelledby="opsPrivacyLabel" aria-describedby="opsPrivacyText opsPrivacyStatus" aria-checked="false" disabled>关闭</button>
+    </div>
+    <p class="settings-privacy-text" id="opsPrivacyText" data-i18n="privacyBody">YoYo Game Lab 使用腾讯云上海服务改善游戏体验，记录本页随机会话、游玩事件、语言、来源及设备类别和里程碑。不收集姓名或联系方式，可在此关闭采集。原始事件最多保留约 30 天，尊重浏览器 DNT/GPC。</p>
+    <p class="settings-privacy-status" id="opsPrivacyStatus" aria-live="polite" hidden></p>
+  </div>
+  <button type="button" class="settings-quit" id="quitClimbBtn" data-i18n="quitClimb" hidden>退出本局</button>
   <button type="button" class="help-close settings-close" id="settingsClose" data-i18n="close">关闭</button>
 </dialog>
 
@@ -1952,6 +2029,9 @@ let maxCombo = 0;
 let stamina = 100;
 let gameTime = 0;
 let gameplayTimers = [];
+let opsRunActive = false;
+let opsRestRecorded = false;
+let opsRestTarget = null;
 let lastGrabTime = 0;
 let shakeAmount = 0;
 let reachableHolds = [];
@@ -2135,10 +2215,14 @@ function showStreakMessage(text, color) {
 
 // 名山解锁状态
 let unlockedMountains = new Set();
+function currentOpsStage() {
+  return Math.min(MOUNTAINS.length, unlockedMountains.size + 1);
+}
 function checkMountainMilestone(heightM) {
   for (const mt of MOUNTAINS) {
     if (heightM >= mt.m && !unlockedMountains.has(mt.m)) {
       unlockedMountains.add(mt.m);
+      if (opsRunActive) trackGameOps('win', MOUNTAINS.indexOf(mt) + 1);
       showNotice(tr('altitudeMilestone', { name: mountainName(mt) }), `${mt.m} m · ${tr('record')}`, 'mountain', 3, 2.8);
       playTone(660, 0.18, 'sine', 0.08);
       setTimeout(() => playTone(990, 0.22, 'sine', 0.06), 140);
@@ -2972,6 +3056,7 @@ function handleClick(cx, cy) {
   climber.targetX = hold.x;
   climber.targetY = hold.y;
   hold.grabbed = true;
+  opsRestTarget = hold.type === 'REST' ? hold : null;
 
   // Stamina cost (ignored during shield)
   const dist = Math.sqrt((hold.x - climber.x) ** 2 + (hold.y - climber.y) ** 2);
@@ -3122,6 +3207,7 @@ function gameLoop(timestamp) {
   }
 
   render();
+  reportGameLoad('ready');
   requestAnimationFrame(gameLoop);
 }
 
@@ -3167,6 +3253,13 @@ function update(dt) {
     }
 
     if (onRest) {
+      // Count the first manually reached green hold. The automatic starting hold is excluded.
+      if (opsRunActive && !opsRestRecorded && opsRestTarget &&
+          Math.abs(climber.x - opsRestTarget.x) < 10 && Math.abs(climber.y - opsRestTarget.y) < 10) {
+        opsRestRecorded = true;
+        opsRestTarget = null;
+        trackGameOps('rest', currentOpsStage());
+      }
       stamina = Math.min(getMaxStamina(), stamina + STAMINA_REST_RATE * (1 + restBonus) * dt);
     } else if (staminaShieldTimer <= 0) {
       // 净消耗 = 基础消耗 - 被动回复，且保底 0.4/s 确保体力终会耗尽
@@ -3437,6 +3530,7 @@ function updateHUD() {
 
 // ── Game Flow ──
 function startGame() {
+  if (state !== STATE.MENU && state !== STATE.OVER) return;
   initAudio();
 
   state = STATE.PLAYING;
@@ -3498,13 +3592,20 @@ function startGame() {
   document.getElementById('gameOverScreen').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
   document.getElementById('helpFab').classList.add('hidden');
+  opsRestRecorded = false;
+  opsRestTarget = null;
+  opsRunActive = true;
+  trackGameOps('start', 1);
 }
 
 let lastEndReason = null;
 function endGame(reason) {
-  if (state === STATE.OVER || tryRescue()) return;
+  if (!opsRunActive || state === STATE.OVER || tryRescue()) return;
   lastEndReason = reason;
   state = STATE.OVER;
+  opsRunActive = false;
+  opsRestTarget = null;
+  trackGameOps('fail', currentOpsStage());
   document.getElementById('hud').classList.remove('active');
   document.getElementById('helpFab').classList.add('hidden');
   hideNotice();
@@ -3520,8 +3621,32 @@ function endGame(reason) {
   renderGameOverText();
 
   setTimeout(() => {
-    document.getElementById('gameOverScreen').classList.remove('hidden');
+    if (state === STATE.OVER) document.getElementById('gameOverScreen').classList.remove('hidden');
   }, 400);
+}
+
+function quitClimb() {
+  if (!opsRunActive || (state !== STATE.PLAYING && state !== STATE.LEVELUP)) return;
+  opsRunActive = false;
+  trackGameOps('quit', currentOpsStage());
+  state = STATE.MENU;
+  gameplayTimers = [];
+  opsRestTarget = null;
+  climber = null;
+  holds = [];
+  hazards = [];
+  particles = [];
+  maxHeight = 0;
+  camera = { y: 0, targetY: 0 };
+  shakeAmount = 0;
+  noticeTimer = 0;
+  hideNotice();
+  document.getElementById('hud').classList.remove('active');
+  document.getElementById('levelUpScreen').classList.add('hidden');
+  document.getElementById('gameOverScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  document.getElementById('helpFab').classList.remove('hidden');
+  settingsDialog.close();
 }
 
 function mountainName(marker) {
@@ -3550,7 +3675,11 @@ function renderGameOverText() {
 
 // ── Event Listeners ──
 document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('retryBtn').addEventListener('click', startGame);
+document.getElementById('retryBtn').addEventListener('click', () => {
+  if (state !== STATE.OVER) return;
+  trackGameOps('retry', 1);
+  startGame();
+});
 
 // ── 帮助浮层 ──
 let _helpPrevState = null;
@@ -3842,6 +3971,7 @@ function drawShareImage() {
 
 function updateGameLanguage() {
   localizeStatic();
+  updateOpsSettings();
   if (lastEndReason && state === STATE.OVER) renderGameOverText();
   if (state === STATE.LEVELUP) {
     document.getElementById('luLevel').textContent = tr('levelLong', { level });
@@ -3854,7 +3984,40 @@ function updateGameLanguage() {
 }
 const settingsDialog = document.getElementById('settingsDialog');
 const settingsFab = document.getElementById('settingsFab');
+const opsPrivacyToggle = document.getElementById('opsPrivacyToggle');
+const opsPrivacyStatus = document.getElementById('opsPrivacyStatus');
+const quitClimbBtn = document.getElementById('quitClimbBtn');
+function browserPrivacyRestricted() {
+  return navigator.globalPrivacyControl === true ||
+    [navigator.doNotTrack, window.doNotTrack, navigator.msDoNotTrack].some(value => value === '1' || value === 'yes');
+}
+function updateOpsSettings() {
+  let available = false, enabled = false;
+  const restricted = browserPrivacyRestricted();
+  try {
+    const sdk = window.YoYoOps;
+    available = typeof sdk?.setEnabled === 'function' && typeof sdk?.enabled === 'boolean';
+    enabled = available && sdk.enabled && !restricted;
+  } catch { /* The game can run without analytics. */ }
+  opsPrivacyToggle.disabled = !available || restricted;
+  opsPrivacyToggle.setAttribute('aria-checked', String(enabled));
+  opsPrivacyToggle.textContent = tr(enabled ? 'privacyOn' : 'privacyOff');
+  opsPrivacyStatus.hidden = available && !restricted;
+  opsPrivacyStatus.textContent = restricted ? tr('privacyRestricted') : available ? '' : tr('privacyUnavailable');
+  quitClimbBtn.hidden = !opsRunActive;
+}
+opsPrivacyToggle.addEventListener('click', async () => {
+  if (browserPrivacyRestricted()) return;
+  opsPrivacyToggle.disabled = true;
+  try {
+    const sdk = window.YoYoOps;
+    if (typeof sdk?.enabled === 'boolean') await sdk.setEnabled?.(!sdk.enabled);
+  } catch { /* A failed preference write cannot block play. */ }
+  updateOpsSettings();
+});
+quitClimbBtn.addEventListener('click', quitClimb);
 settingsFab.addEventListener('click', () => {
+  updateOpsSettings();
   settingsDialog.showModal();
   settingsDialog.querySelector('[aria-pressed="true"]').focus();
 });
